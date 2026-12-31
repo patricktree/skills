@@ -89,7 +89,7 @@ Ask all questions together, each with your recommendation. Done when the user ha
 
 ## Make the changes
 
-Change what the comparison and the answers call for. In files with other content, such as `package.json`, change only the settings a guideline names, and keep other content, comments and order. If the repository already has a place for a kind of file, use it instead of the default path. Done when every outcome of the comparison is carried out, and every skipped, adapted or answered guideline is in a state file.
+In files with other content, such as `package.json`, change only the settings a guideline names, and keep other content, comments and order. If the repository already has a place for a kind of file, use it instead of the default path. Done when every outcome of the comparison is carried out, and every skipped, adapted or answered guideline is in a state file.
 
 ## Finish
 

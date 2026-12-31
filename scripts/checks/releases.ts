@@ -22,9 +22,9 @@ type NewVersion = {
 };
 
 /**
- * Compares each skill with its own release tags. A released version is identical to its tag, and
- * the highest one that the current commit contains. Any other version is the next one, and its changelog
- * entry fits to what changed.
+ * Compares each skill with its own release tags. A released version is identical to its tag, and no
+ * higher one is among the releases that the current commit contains. Any other version is the next one,
+ * and its changelog entry fits to what changed.
  */
 export function checkReleases(root: string, skills: ToolingSkill[]): Problem[] {
   return skills.flatMap((skill) => {
