@@ -27,3 +27,4 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm check
+      - run: pnpm check-installation
