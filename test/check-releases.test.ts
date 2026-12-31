@@ -37,6 +37,14 @@ test("check accepts a released version that is identical to its tag, also when a
   assert.deepEqual(checkProblems(repository), []);
 });
 
+test("check reports a reverted release, although the skill is identical to an older tag", (t) => {
+  const repository = createReleasedRepository(t, "1.0.0", "1.1.0");
+  repository.git("revert", "--no-edit", "HEAD");
+  assert.deepEqual(checkProblems(repository), [
+    `${skill}: version 1.0.0 is lower than the latest release 1.1.0; a mistake is fixed with a higher version`,
+  ]);
+});
+
 test("check reports every file that differs from the tag of the version, committed or not", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");
   repository.write(`${folder}/SKILL.md`, repository.read(`${folder}/SKILL.md`).replace("follow it,", "always follow it,"));

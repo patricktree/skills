@@ -6,10 +6,19 @@ export function releaseTag(skill: string, version: string): string {
   return `${skill}/v${version}`;
 }
 
-/** The released versions of a skill, newest first. */
+/** The released versions of a skill, highest first. */
 export function readReleasedVersions(root: string, skill: string): string[] {
+  return readVersions(root, skill);
+}
+
+/** Like `readReleasedVersions`, but only the releases that the current commit contains. */
+export function readContainedVersions(root: string, skill: string): string[] {
+  return readVersions(root, skill, "--merged=HEAD");
+}
+
+function readVersions(root: string, skill: string, ...filter: string[]): string[] {
   const prefix = tagRef(skill, "");
-  return git(root, "for-each-ref", "--format=%(refname)", `refs/tags/${skill}/`)
+  return git(root, "for-each-ref", "--format=%(refname)", ...filter, `refs/tags/${skill}/`)
     .split("\n")
     .filter((ref) => ref.startsWith(prefix))
     .flatMap((ref) => {

@@ -1,9 +1,15 @@
 import { groupTitles, levels, readChangeGroups, type ChangeGroup } from "../lib/change-groups.ts";
 import { readGuidelines } from "../lib/guidelines.ts";
 import type { Problem } from "../lib/problem.ts";
-import { readChangedFiles, readReleasedSkillFile, readReleasedVersions, releaseTag } from "../lib/release-tags.ts";
+import {
+  readChangedFiles,
+  readContainedVersions,
+  readReleasedSkillFile,
+  readReleasedVersions,
+  releaseTag,
+} from "../lib/release-tags.ts";
 import type { ToolingSkill } from "../lib/tooling-skills.ts";
-import { nextVersions, parseVersion, type Level } from "../lib/version.ts";
+import { compareVersions, nextVersions, parseVersion, type Level } from "../lib/version.ts";
 
 /** A version without a release tag, which follows the release `latest`. */
 type NewVersion = {
@@ -16,8 +22,9 @@ type NewVersion = {
 };
 
 /**
- * Compares each skill with its own release tags. A released version is identical to its tag. Any other
- * version is the next one, and its changelog entry fits to what changed.
+ * Compares each skill with its own release tags. A released version is identical to its tag, and
+ * the highest one that the current commit contains. Any other version is the next one, and its changelog
+ * entry fits to what changed.
  */
 export function checkReleases(root: string, skills: ToolingSkill[]): Problem[] {
   return skills.flatMap((skill) => {
@@ -27,17 +34,28 @@ export function checkReleases(root: string, skills: ToolingSkill[]): Problem[] {
     }
     const released = readReleasedVersions(root, skill.folder);
     const reasons = released.includes(version)
-      ? compareWithTag(root, skill.folder, version)
+      ? checkReleasedVersion(root, skill.folder, version)
       : checkNewVersion(root, skill, version, released[0]);
     return reasons.map((reason) => ({ subject: skill.folder, reason }));
   });
 }
 
-function compareWithTag(root: string, folder: string, version: string): string[] {
+function checkReleasedVersion(root: string, folder: string, version: string): string[] {
+  const reasons: string[] = [];
+  // Higher releases that the commit does not contain are fine: it can be an older one.
+  const highest = readContainedVersions(root, folder)[0];
+  if (highest !== undefined && compareVersions(parseVersion(version)!, parseVersion(highest)!) < 0) {
+    reasons.push(
+      `version ${version} is lower than the latest release ${highest}; a mistake is fixed with a higher version`,
+    );
+  }
   const files = readChangedFiles(root, folder, version);
-  return files.length === 0
-    ? []
-    : [`differs from its release tag ${releaseTag(folder, version)} (${files.join(", ")}); a change needs a new version`];
+  if (files.length > 0) {
+    reasons.push(
+      `differs from its release tag ${releaseTag(folder, version)} (${files.join(", ")}); a change needs a new version`,
+    );
+  }
+  return reasons;
 }
 
 function checkNewVersion(root: string, skill: ToolingSkill, version: string, latest: string | undefined): string[] {
