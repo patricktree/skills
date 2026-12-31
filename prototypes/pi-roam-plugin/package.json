@@ -1,0 +1,1 @@
+{"name":"prototype-tooling-guidelines-pi","version":"0.0.1","private":true,"type":"module","peerDependencies":{"@earendil-works/pi-roam":"^1.12.0"},"devDependencies":{"@earendil-works/pi-roam":"1.12.0"}}
