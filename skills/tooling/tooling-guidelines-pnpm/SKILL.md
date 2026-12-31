@@ -1,0 +1,218 @@
+---
+name: tooling-guidelines-pnpm
+description: "pnpm guidelines. Use when setting up or configuring pnpm, pinning the pnpm or Node.js version, running npm or npx commands, resolving a peer dependency, build script or trust policy error, sharing dependency versions in a monorepo, or applying or updating these guidelines."
+metadata:
+  version: "1.0.0"
+---
+
+# Tooling guidelines: pnpm
+
+Recommendations for pnpm 12, not rules: a repository may skip or adapt any of them.
+
+<!-- generated-steps:start -->
+
+## Which case applies
+
+Compare `metadata.version` above (the installed version) with `applied` in the root state file, `.agents/skill-state/tooling-guidelines-pnpm.md`.
+
+| Situation | Do |
+| --- | --- |
+| You are here for another task, such as adding a dependency or changing a setting | [Everyday work](#everyday-work) |
+| Installed is older than `applied` | Use none of the guidelines and leave the state file alone. Tell the user to update the skill. Continue with work that does not need the guidelines. If that work deviates from what the repository applied, say that the deviation is not recorded yet. |
+| No state file | [First use](#first-use) |
+| Installed has a newer major version than `applied` | [Major update](#major-update) |
+| Same major version | Change nothing, not even `applied`, unless the user asks for a [full check](#full-check). |
+
+Check the "older than `applied`" row first, also for everyday work.
+
+## Several tooling skills at once
+
+Include only the skills the user asked for. If another one has a major update pending, mention it, but do not start it.
+
+Each skill follows its own case and keeps its own state file, but do the work together:
+
+1. Compare for all skills before editing anything. Judge each guideline against the planned result of the other skills, such as a newer Node.js version.
+2. Ask the questions of all skills together.
+3. Edit skill by skill, starting with one whose result another relies on.
+4. Finish once for all: one pull request, with one commit per skill where the changes separate cleanly, and a summary grouped by skill. If the user wants separate pull requests, update and finish each skill on its own.
+
+If one skill cannot be finished, undo its edits, its update and its `applied`, and say that it is pending. Check the others again without it. If they rely on it, they wait too.
+
+## State files
+
+The root state file records what this repository decided. Package state files hold decisions about one package, at the same relative path inside that package, with the heading but without the frontmatter and the note. Where the two contradict each other, the package's decision wins for that package.
+
+```md
+---
+applied: 1.0.0
+---
+
+<!-- Decisions of this repository about the skill tooling-guidelines-pnpm. If the skill is no longer installed, delete this file and the package files at the same relative path. -->
+
+# Decisions about tooling-guidelines-pnpm
+
+## `guideline-id`: adapted
+
+What is different here, without quoting the recommended value, which can change.
+
+Why: the reason.
+
+Recheck: outdated once … (optional)
+
+Upstream: issue link or `declined` (optional, see "Improvements")
+```
+
+Each section is `skipped`, `adapted` or `answered` (an answer the repository's contents cannot give). List nothing else: any other guideline was followed or does not apply.
+
+## First use
+
+1. [Compare with all guidelines](#compare-with-all-guidelines), then ask.
+2. Make the changes. Create the root state file with the installed version as `applied`, and the recorded decisions.
+3. [Finish](#finish).
+
+## Full check
+
+1. [Compare with all guidelines](#compare-with-all-guidelines), then ask.
+2. Make the agreed changes, also to recorded decisions. Leave `applied` as it is.
+3. [Finish](#finish).
+
+## Major update
+
+Aim for the combined result; do not replay each version. Steps 1 to 3 only read; edit nothing before the user has answered.
+
+1. In [`CHANGELOG.md`](CHANGELOG.md), read the major changes after `applied`, oldest first. Collect ID changes, cleanups and required steps.
+2. [Compare with all guidelines](#compare-with-all-guidelines), not only those with entries, reading recorded decisions under their new IDs.
+3. Ask.
+4. Update the state files: remove quoted recommendations, carry over decisions on renamed, split and merged guidelines, and delete those on removed guidelines and those the advice now matches.
+5. Run the required steps, in version order.
+6. Make the changes, and do the cleanups that still apply and do not contradict the current guidelines.
+7. Set `applied` to the installed version, then [finish](#finish).
+
+## Compare with all guidelines
+
+Go through every guideline and compare settings, not text. Also look for the repository's own checks and comments that give a reason for a setting. Change nothing, not even a state file, before the user has answered; to try something out, use a temporary copy. Done when each guideline and each recorded decision has an outcome. The first row that fits wins:
+
+| What you find | What to do |
+| --- | --- |
+| The repository agrees, or the guideline does not apply | Nothing |
+| A recorded decision explains the difference | Test its reason where possible. Keep the decision if the reason holds, otherwise ask |
+| A check or comment in the repository gives a reason of its own for the difference | Test its reason where possible, then ask |
+| The setting is missing, or the changelog shows it is the old advice | Change it |
+| The setting has another value, or the repository does it another way | Ask: follow the guideline, or record a decision with a reason? |
+
+Ask all questions together, each with your recommendation.
+
+In files with other content, such as `package.json`, change only the settings a guideline names, and keep other content, comments and order. If the repository already has a place for a kind of file, use it instead of the default path.
+
+## Finish
+
+1. Run the repository's own checks. If one fails only because it enforces the old advice, change or remove it and say so. If it has a reason of its own, or the reason is unclear, treat that as a deviation and ask. Never weaken a check just to make it pass.
+2. After a first use, full check or major update, look for [improvements](#improvements) among the recorded decisions.
+3. Summarise for the pull request: what changed, and which decisions were added, kept, changed or deleted. The skill update, the changes and `applied` belong in one pull request.
+
+## Everyday work
+
+- Read the root state file and that of the affected package before following a guideline, so that you do not undo a deliberate deviation.
+- Change only what the task needs, and leave `applied` as it is.
+- If the task makes the repository deviate from a guideline, record the decision in the same change.
+- If the installed major version is newer than `applied`, mention it, but do not start the update.
+- If you deviated from a guideline or added something for this tool that the skill does not mention, check for an [improvement](#improvements).
+
+## Improvements
+
+A difference is an improvement if **its reason would also hold in other repositories that use this tool**. Propose it to the user. Do not bring up differences with a purely local reason. Do not propose a decision again that has an `Upstream:` line; you may still question it for this repository.
+
+1. Search the issues of `patricktree/skills`. If an open one matches, offer a comment there. Otherwise draft a new issue, and link a closed one that matches.
+2. Draft the text and show it exactly as it would be published. Write it as if this repository were private: no names of repositories, companies, packages or people, no internal paths or links, no copied code. Include only the skill, its version and the guideline ID (or "not covered yet"); the proposed difference, showing only the tool's own settings; the reason in general terms; and how it was checked.
+3. Publish only after the user agrees. Without a working `gh`, give them the text.
+4. Record the issue link, or `declined`, as `Upstream:` in the decision.
+
+<!-- generated-steps:end -->
+
+## Guidelines
+
+A repository with a single package also uses `pnpm-workspace.yaml` for its settings. The guidelines rely on pnpm's defaults for `strictDepBuilds`, `blockExoticSubdeps` and `minimumReleaseAge`, so they set none of these.
+
+### `pnpm-version`: Pin pnpm and block npm
+
+**Do:** pin the exact version in the root `package.json`.
+
+```json
+{ "devEngines": { "packageManager": { "name": "pnpm", "version": "<exact version>", "onFail": "download" } } }
+```
+
+pnpm then switches to this version, and npm and npx fail in the root folder.
+
+- **Version:** take the newest 12.x from `pnpm view pnpm dist-tags.latest-12`. An existing pnpm 12 pin keeps its version. If it is in `packageManager`, move it, without a `+sha512…` hash.
+- **Scripts and CI:** replace npm and npx commands, because those that run in the root folder now fail. CI and Docker images need pnpm 11 or newer to start with, because pnpm 10 ignores this pin.
+- **Instructions:** npm still works inside workspace packages, so make sure the repository tells people and agents to use pnpm. An existing instruction that says the same is enough, whatever its wording.
+  - For agents, it belongs in the instruction file the repository uses, such as `AGENTS.md` or `CLAUDE.md`. Create `AGENTS.md` if there is none. Example: "Use pnpm, not npm or npx. Run one-off packages with `pnpm dlx`."
+  - For people, change npm commands in the README's setup and development instructions, if it has any, to pnpm. Leave instructions for users of a published package alone.
+
+**Avoid:** also setting `packageManager` or `engines.pnpm`. They repeat the version. If the copies differ, `engines.pnpm` makes the install fail, and so does `packageManager` under Corepack. `packageManager` alone does not block npm.
+
+### `node-version`: Let pnpm provide Node.js
+
+**Do:** pin a caret range on the newest LTS version, from `pnpm view node dist-tags.lts`, in the root `package.json`. An existing pin stays if its line is still LTS, which includes maintenance LTS.
+
+```json
+{ "devEngines": { "runtime": { "name": "node", "version": "^<version>", "onFail": "download" } } }
+```
+
+pnpm then installs that Node.js and runs scripts with it, so everyone uses the same one. Without `onFail`, it silently uses the machine's Node.js. Leave `engines.node` alone: it tells a package's users what the package supports.
+
+A plain `node` command outside pnpm scripts still uses the machine's version. To make it follow the pin, suggest this to the user once: run `pnpm runtime set node lts -g`, and put pnpm's global bin directory before that of nvm in `PATH`. Do not run it yourself, because it changes their machine, and the repository works without it.
+
+**Avoid:** suggesting only `pnpm shim add node`, as pnpm's own output does. Without a global Node.js from pnpm, `node` and `npm` then fail outside projects.
+
+### `one-off-commands`: Use `pnpm dlx` and `pnpm view`
+
+**Do:** use `pnpm dlx` instead of `npx`, and `pnpm view` instead of `npm view`, because `pnpm-version` blocks npm. This includes the skills CLI: run `pnpm dlx skills …`, even where its output suggests `npx skills …`.
+
+### `peer-dependencies`: Handle peer dependencies strictly
+
+**Do:** set all four in `pnpm-workspace.yaml`. Only together do they reliably report a missing peer in a workspace; otherwise pnpm installs it automatically or takes it from another package.
+
+```yaml
+autoInstallPeers: false
+dedupePeerDependents: false
+strictPeerDependencies: true
+resolvePeersFromWorkspaceRoot: false
+```
+
+After adding them to a repository with a lockfile, run `pnpm install --fix-lockfile` until it passes. A plain `pnpm install` can accept the old lockfile without checking it, and so can `pnpm peers check`.
+
+Add a missing peer to the package that needs it. If a dependency declares its peers wrongly, correct the declaration with `packageExtensions`.
+
+**Avoid:** loosening these settings to silence one package, although pnpm's error message suggests it. That hides the problems of all others.
+
+### `dependency-engines`: Reject dependencies that do not support the Node.js version
+
+**Do:** set `engineStrict: true` in `pnpm-workspace.yaml`. Otherwise, pnpm only prints a notice when a dependency's `engines.node` excludes the repository's Node.js version. The setting does not enforce the pnpm version; `pnpm-version` does that.
+
+### `trust-policy`: Refuse versions with weaker publishing evidence
+
+**Do:** set both in `pnpm-workspace.yaml`. A version published with weaker evidence than earlier ones can be a sign of a stolen account. After 30 days, such an attack would likely be known, so older versions are let through.
+
+```yaml
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 43200 # 30 days, in minutes
+```
+
+**Consider otherwise:** if it blocks legitimate updates too often.
+
+### `build-scripts`: Allow build scripts only when needed
+
+**Do:** in `allowBuilds` in `pnpm-workspace.yaml`, set a package to `false` unless something the repository uses breaks without its build script. pnpm already fails with `ERR_PNPM_IGNORED_BUILDS` until each build script has an entry; this is how to decide. A build script runs foreign code on every machine that installs.
+
+To find out, set it to `false`, delete `node_modules`, reinstall and run what uses the package. Without the deletion, the result of an earlier build stays in place and hides the problem. Many packages work without their script: `esbuild`, for example, only replaces a slower launcher.
+
+Remove entries for packages that have no build script or are no longer in `pnpm-lock.yaml`.
+
+### `catalogs`: Share related versions through named catalogs
+
+**Do:** in a monorepo, use named catalogs in `pnpm-workspace.yaml` for related dependencies that several packages use, such as React and its types, so that they are updated together. An existing default catalog can stay next to them.
+
+### `update-notifier`: Turn off the update notice
+
+**Do:** set `updateNotifier: false` in `pnpm-workspace.yaml`. With a pinned pnpm, the notice is noise.
