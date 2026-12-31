@@ -16,7 +16,7 @@ export type TemporaryRepository = {
   commit(): void;
   /** Files that differ from the last commit, including new ones. */
   changedFiles(): string[];
-  run(command: "generate" | "check"): CommandResult;
+  run(command: "generate" | "check" | "check-installation"): CommandResult;
 };
 
 export function createRepository(t: TestContext, files: Record<string, string>): TemporaryRepository {
@@ -85,7 +85,8 @@ export function skillFile({
   name = "tooling-guidelines-example",
   description = "Example guidelines",
   version = "1.0.0",
-}: { name?: string; description?: string; version?: string } = {}): string {
+  guidelines = "### `example`: Follow the example\n\n**Do:** follow it, because it is an example.\n",
+}: { name?: string; description?: string; version?: string; guidelines?: string } = {}): string {
   return `---
 name: ${name}
 description: ${JSON.stringify(description)}
@@ -100,8 +101,15 @@ metadata:
 
 ## Guidelines
 
-### \`example\`: Follow the example
+${guidelines}`;
+}
 
-**Do:** follow it, because it is an example.
-`;
+/** The files of a repository with one tooling skill that is ready to be released as 1.0.0, except for `generate`. */
+export function repositoryFiles(skill: Parameters<typeof skillFile>[0] = {}): Record<string, string> {
+  const folder = "skills/tooling/tooling-guidelines-example";
+  return {
+    "templates/shared-steps.md": "## Steps\n\n### Not a guideline\n\nSteps for {{skill}}.\n",
+    [`${folder}/SKILL.md`]: skillFile(skill),
+    [`${folder}/CHANGELOG.md`]: "# Changelog\n\n## 1.0.0\n\nFirst version.\n",
+  };
 }
