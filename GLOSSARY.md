@@ -1,0 +1,29 @@
+# Tooling guidelines
+
+Skills that share one set of tooling recommendations across repositories, and let each repository decide what it follows.
+
+## Language
+
+**Tooling skill**:
+A standalone, versioned collection of **Guidelines** for one tool.
+_Avoid_: Preset, rule set
+
+**Guideline**:
+The smallest piece of advice a **Consuming repository** could sensibly adopt or skip on its own, together with its reasons.
+_Avoid_: Rule, setting
+
+**Guideline ID**:
+The short, descriptive name that identifies a **Guideline** within its **Tooling skill**, separate from its title.
+_Avoid_: Guideline number, title
+
+**Consuming repository**:
+A repository that applies a **Tooling skill**.
+_Avoid_: Consumer, target project
+
+**Recorded decision**:
+A **Consuming repository**'s reasoned choice to skip or adapt a **Guideline**, or its answer to a question that the repository's contents cannot settle.
+_Avoid_: Exception, override
+
+**State file**:
+The **Consuming repository**'s own record of its **Recorded decisions** for one **Tooling skill**, for the whole repository or for one package.
+_Avoid_: Lock file, config
