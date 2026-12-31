@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { createRepository, repositoryFiles, skillFile } from "./temporary-repository.ts";
+import { checkProblems, createRepository, repositoryFiles, skillFile } from "./temporary-repository.ts";
 
 /** The problems that `check` reports for a repository with one tooling skill, which is complete except for `skill`. */
 function check(t: TestContext, skill: Parameters<typeof skillFile>[0], edit = (text: string) => text): string[] {
@@ -8,10 +8,7 @@ function check(t: TestContext, skill: Parameters<typeof skillFile>[0], edit = (t
   repository.run("generate");
   const file = "skills/tooling/tooling-guidelines-example/SKILL.md";
   repository.write(file, edit(repository.read(file)));
-  const { exitCode, output } = repository.run("check");
-  const problems = output.split("\n").filter((line) => line !== "");
-  assert.equal(exitCode, problems.length === 0 ? 0 : 1, output);
-  return problems;
+  return checkProblems(repository);
 }
 
 test("check reports a name that differs from the skill's folder", (t) => {
@@ -119,10 +116,7 @@ function checkChangelog(t: TestContext, changelog: string | undefined): string[]
     ...(changelog === undefined ? {} : { "skills/tooling/tooling-guidelines-example/CHANGELOG.md": changelog }),
   });
   repository.run("generate");
-  return repository
-    .run("check")
-    .output.split("\n")
-    .filter((line) => line !== "");
+  return checkProblems(repository);
 }
 
 test("check reports a missing and an empty changelog", (t) => {

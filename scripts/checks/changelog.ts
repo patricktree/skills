@@ -24,11 +24,11 @@ export function checkChangelog(skills: ToolingSkill[]): Problem[] {
 
 function findReasons(version: string, text: string): string[] {
   const { major, minor, patch } = groupTitles;
-  return readChangeGroups(text).flatMap(({ heading, step, changes }) => {
-    if (step === undefined) {
+  return readChangeGroups(text).flatMap(({ heading, level, changes }) => {
+    if (level === undefined) {
       return [`"${heading}" in the changelog entry for ${version} is not "${major}", "${minor}" or "${patch}"`];
     }
-    if (step !== "major") {
+    if (level !== "major") {
       return [];
     }
     return changes

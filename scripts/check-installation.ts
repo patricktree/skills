@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { reportProblems, type Problem } from "./lib/problem.ts";
-import { toolingSkillsFolder } from "./lib/tooling-skills.ts";
+import { readFolders, toolingSkillsFolder } from "./lib/tooling-skills.ts";
 
 // Installs the skills from the checkout into an empty folder, with the skills CLI pinned in
 // package.json, and checks that exactly the expected skills and files arrive.
@@ -74,16 +74,6 @@ function compareFiles(source: string, installed: string): string[] {
       .filter((file) => !fs.readFileSync(path.join(source, file)).equals(fs.readFileSync(path.join(installed, file))))
       .map((file) => `the skills CLI changes ${file}`),
   ];
-}
-
-function readFolders(parent: string): string[] {
-  return fs.existsSync(parent)
-    ? fs
-        .readdirSync(parent, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => entry.name)
-        .sort()
-    : [];
 }
 
 function readFiles(folder: string): string[] {

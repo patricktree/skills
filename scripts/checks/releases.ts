@@ -1,9 +1,19 @@
-import { groupTitles, readChangeGroups, steps, type ChangeGroup } from "../lib/change-groups.ts";
+import { groupTitles, levels, readChangeGroups, type ChangeGroup } from "../lib/change-groups.ts";
 import { readGuidelines } from "../lib/guidelines.ts";
 import type { Problem } from "../lib/problem.ts";
-import { readChangedFiles, readReleasedSkillFile, readReleasedVersions } from "../lib/release-tags.ts";
+import { readChangedFiles, readReleasedSkillFile, readReleasedVersions, releaseTag } from "../lib/release-tags.ts";
 import type { ToolingSkill } from "../lib/tooling-skills.ts";
-import { nextVersions, parseVersion, type Step } from "../lib/version.ts";
+import { nextVersions, parseVersion, type Level } from "../lib/version.ts";
+
+/** A version without a release tag, which follows the release `latest`. */
+type NewVersion = {
+  version: string;
+  latest: string;
+  /** Missing if the version is not one step above `latest`. */
+  level: Level | undefined;
+  /** The groups of its changelog entry. None if the newest entry is for another version. */
+  groups: ChangeGroup[];
+};
 
 /**
  * Compares each skill with its own release tags. A released version is identical to its tag. Any other
@@ -27,19 +37,19 @@ function compareWithTag(root: string, folder: string, version: string): string[]
   const files = readChangedFiles(root, folder, version);
   return files.length === 0
     ? []
-    : [`differs from its release tag ${folder}/v${version} (${files.join(", ")}); a change needs a new version`];
+    : [`differs from its release tag ${releaseTag(folder, version)} (${files.join(", ")}); a change needs a new version`];
 }
 
 function checkNewVersion(root: string, skill: ToolingSkill, version: string, latest: string | undefined): string[] {
   const reasons: string[] = [];
   const next = latest === undefined ? undefined : nextVersions(parseVersion(latest)!);
-  const step = steps.find((candidate) => next?.[candidate] === version);
+  const level = levels.find((candidate) => next?.[candidate] === version);
   if (next === undefined && version !== "1.0.0") {
     reasons.push(
       `version ${version} has no release tag before it, so it must be 1.0.0 (if tags are missing here, run \`git fetch --tags\`)`,
     );
   }
-  if (next !== undefined && step === undefined) {
+  if (next !== undefined && level === undefined) {
     reasons.push(
       `version ${version} is not one step above the latest release ${latest}; use ${next.patch}, ${next.minor} or ${next.major}`,
     );
@@ -51,18 +61,18 @@ function checkNewVersion(root: string, skill: ToolingSkill, version: string, lat
   if (newest !== undefined && !isDescribed) {
     reasons.push(`the newest entry in CHANGELOG.md is for ${newest.version}, but the version is ${version}`);
   }
-  if (step !== undefined && isDescribed) {
-    const highest = steps.find((candidate) => groups.some((group) => group.step === candidate && group.changes.length > 0));
-    if (highest !== step) {
+  if (level !== undefined && isDescribed) {
+    const highest = levels.find((candidate) => groups.some((group) => group.level === candidate && group.changes.length > 0));
+    if (highest !== level) {
       const found = highest === undefined ? "missing" : `"${groupTitles[highest]}"`;
       reasons.push(
-        `${version} is a ${step} version, but the highest group with changes in its changelog entry is ${found}`,
+        `${version} is a ${level} version, but the highest group with changes in its changelog entry is ${found}`,
       );
     }
   }
 
   if (latest !== undefined) {
-    reasons.push(...compareGuidelineIds(readReleasedSkillFile(root, skill.folder, latest), skill.text, { version, latest, step, groups }));
+    reasons.push(...compareGuidelineIds(readReleasedSkillFile(root, skill.folder, latest), skill.text, { version, latest, level, groups }));
   }
   return reasons;
 }
@@ -71,14 +81,14 @@ function checkNewVersion(root: string, skill: ToolingSkill, version: string, lat
 function compareGuidelineIds(
   releasedText: string,
   text: string,
-  { version, latest, step, groups }: { version: string; latest: string; step: Step | undefined; groups: ChangeGroup[] },
+  { version, latest, level, groups }: NewVersion,
 ): string[] {
   const before = readGuidelines(releasedText)?.guidelines.map(({ id }) => id);
   const now = readGuidelines(text)?.guidelines.map(({ id }) => id);
   if (before === undefined || now === undefined) {
     return [];
   }
-  const majorLines = groups.filter((group) => group.step === "major").flatMap(({ lines }) => lines);
+  const majorLines = groups.filter((group) => group.level === "major").flatMap(({ lines }) => lines);
   const isNamed = (id: string) => majorLines.some((line) => line.includes(`\`${id}\``));
   const changes = [
     ...[...new Set(now)].filter((id) => !before.includes(id)).map((id) => ({ id, change: "new" })),
@@ -86,7 +96,7 @@ function compareGuidelineIds(
   ];
   return changes.flatMap(({ id, change }) => {
     const reason = `the guideline \`${id}\` is ${change} since ${latest}`;
-    if (step !== "major") {
+    if (level !== "major") {
       return [`${reason}, which needs a major version with an entry that names it`];
     }
     return isNamed(id) ? [] : [`${reason}, but no entry under "${groupTitles.major}" of ${version} names it`];

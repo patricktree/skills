@@ -13,7 +13,7 @@ const guidelineHeading = new RegExp(`^### \`(${guidelineId})\`: \\S`);
  */
 export function readGuidelines(text: string): { guidelines: Guideline[]; malformed: Section[] } | undefined {
   const sections = readSections(text);
-  const start = sections.findIndex(({ level, title }) => level === 2 && title === "Guidelines");
+  const start = sections.findIndex(({ depth, title }) => depth === 2 && title === "Guidelines");
   if (start === -1) {
     return undefined;
   }

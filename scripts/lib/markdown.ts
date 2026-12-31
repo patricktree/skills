@@ -1,5 +1,6 @@
 export type Section = {
-  level: number;
+  /** The number of `#` characters. */
+  depth: number;
   /** The whole line, with the `#` characters. */
   heading: string;
   title: string;
@@ -27,7 +28,7 @@ export function readSections(text: string): Section[] {
     if (marks === undefined) {
       sections.at(-1)?.lines.push(line);
     } else {
-      sections.push({ level: marks.length, heading: line.trim(), title: title?.trim() ?? "", lines: [] });
+      sections.push({ depth: marks.length, heading: line.trim(), title: title?.trim() ?? "", lines: [] });
     }
   }
   return sections;
