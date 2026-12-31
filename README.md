@@ -1,24 +1,102 @@
 # skills
 
-Agent skills with opinionated defaults for setting up and maintaining TypeScript projects: pnpm, TypeScript, Turborepo, Vitest, Playwright and more.
+Agent skills with opinionated defaults for setting up and maintaining TypeScript projects.
 
-> [!NOTE]
-> This repository is just getting started and has no skills yet. The first one will be `tooling-guidelines-typescript`.
+## Tooling skills
 
-## Guidelines, not rules
+Each skill covers one tool. They work independently of each other, so install only those you need.
 
-Each `tooling-guidelines-<tool>` skill recommends what to do, what to avoid and why. A project may depart from any guideline, and it records that decision with its reason.
+- [`tooling-guidelines-pnpm`](skills/tooling/tooling-guidelines-pnpm/SKILL.md): pinning pnpm and Node.js, peer dependencies, build scripts, trust policy and catalogs. For pnpm 12.
+- [`tooling-guidelines-typescript`](skills/tooling/tooling-guidelines-typescript/SKILL.md): `tsconfig.json` files, type checking, project references, build output and import specifiers. For TypeScript 7.1.
 
-## Versions and updates
+They contain guidelines, not rules: each one says what to do and why, and your repository may skip or adapt any of them.
 
-Every skill is standalone and has its own semantic version and changelog. A new major version means that projects using the skill may have something to change; minor and patch versions need no action.
+## Install
 
-A project keeps track of what it has applied in files it owns and commits:
+Run this in the root of your repository, select the skills you want, and choose the "Project" scope:
 
-- `.agents/skill-state/<skill>.md` in the repository root holds the last applied version and the decisions for the whole repository.
-- `.agents/skill-state/<skill>.md` inside a package holds the decisions for that package only, so they disappear together with the package.
+```sh
+npx skills add patricktree/skills/skills/tooling
+```
 
-After a major update, an agent works through the changelog entries since the applied version, proposes the changes and rechecks the recorded decisions.
+If your repository blocks npm, `npx` fails there. Use `pnpm dlx` instead, also for the other `npx` commands below:
+
+```sh
+pnpm dlx skills add patricktree/skills/skills/tooling
+```
+
+The `pnpm-version` guideline sets up such a block, so you need this form once you have applied it.
+
+The [skills CLI](https://github.com/vercel-labs/skills) puts the skills into your repository. Commit them, so that everyone works with the same version. This is also the way to install them for Pi Roam.
+
+For Claude Code and Codex, you can [install plugins](#plugins-for-claude-code-and-codex) instead.
+
+## Apply
+
+Ask your agent, for example: "Apply the skill tooling-guidelines-pnpm to this repository."
+
+The agent compares your repository with all guidelines and asks about conflicts before it changes anything. It then records the result in files that you commit:
+
+- `.agents/skill-state/<skill>.md` in the repository root holds the applied version and the decisions for the whole repository, such as a skipped guideline and the reason.
+- The same path inside a package holds decisions for that package only.
+
+Later, agents read these files and respect your decisions.
+
+## Update
+
+```sh
+# See whether there are updates
+npx skills check
+
+# Update all installed skills, or only one
+npx skills update
+npx skills update tooling-guidelines-pnpm
+```
+
+`check` and `update` without a skill name cover all skills that the skills CLI installed in your repository, not only those from here.
+
+Each skill has its own version and changelog. The version number tells you whether there is something to do:
+
+- **Major:** your repository may need changes. Ask your agent to apply the update. It compares your repository with all current guidelines, not only the changed ones, and again asks first. Put the updated skill and the resulting changes into the same pull request.
+- **Minor and patch:** nothing to do.
+
+To get tooling skills that were added here later, repeat the `add` command. The CLI may suggest `skills update --discover` for this, but that is not limited to tooling skills.
+
+Do not pin a skill to a Git tag: the CLI then never reports a new version. To hear about new versions, watch the [releases](https://github.com/patricktree/skills/releases) of this repository.
+
+## Plugins for Claude Code and Codex
+
+Each skill is also available as a plugin. Choose one route, not both:
+
+- **The skills CLI** commits the skill to the repository, so everyone who works there has the same version.
+- **A plugin** is installed on your machine, and the repository does not contain the skill. Everyone installs and updates it on their own, so versions can differ.
+
+The files in `.agents/skill-state/` belong in the repository either way.
+
+### Claude Code
+
+```sh
+# Install
+claude plugin marketplace add patricktree/skills
+claude plugin install tooling-guidelines-pnpm@patricktree
+
+# Update: both commands are needed, the second one for each skill
+claude plugin marketplace update patricktree
+claude plugin update tooling-guidelines-pnpm@patricktree
+```
+
+Restart Claude Code after an update.
+
+### Codex
+
+```sh
+# Install
+codex plugin marketplace add patricktree/skills
+codex plugin add tooling-guidelines-pnpm@patricktree
+
+# Update all installed skills from here
+codex plugin marketplace upgrade patricktree
+```
 
 ## License
 
