@@ -12,11 +12,13 @@ type CommandResult = { exitCode: number | null; output: string };
 export type TemporaryRepository = {
   write(file: string, text: string): void;
   read(file: string): string;
+  /** Absolute path of a file in the repository. */
+  path(file: string): string;
   git(...args: string[]): string;
   commit(): void;
   /** Files that differ from the last commit, including new ones. */
   changedFiles(): string[];
-  run(command: "generate" | "check" | "check-installation"): CommandResult;
+  run(command: "generate" | "check" | "check-installation" | "build-releases", environment?: NodeJS.ProcessEnv): CommandResult;
 };
 
 export function createRepository(t: TestContext, files: Record<string, string>): TemporaryRepository {
@@ -30,6 +32,7 @@ export function createRepository(t: TestContext, files: Record<string, string>):
       fs.writeFileSync(target, text);
     },
     read: (file) => fs.readFileSync(path.join(root, file), "utf8"),
+    path: (file) => path.join(root, file),
     git(...args) {
       const result = spawnSync("git", args, { cwd: root, encoding: "utf8", env: gitEnvironment() });
       if (result.status !== 0) {
@@ -48,11 +51,11 @@ export function createRepository(t: TestContext, files: Record<string, string>):
         .filter((line) => line !== "")
         .map((line) => line.slice(3))
         .sort(),
-    run(command) {
+    run(command, environment = {}) {
       const result = spawnSync(process.execPath, [path.join(scripts, `${command}.ts`)], {
         cwd: root,
         encoding: "utf8",
-        env: gitEnvironment(),
+        env: { ...gitEnvironment(), ...environment },
       });
       return { exitCode: result.status, output: result.stdout + result.stderr };
     },
