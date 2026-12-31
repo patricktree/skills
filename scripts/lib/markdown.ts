@@ -4,12 +4,15 @@ export type Line = {
   inCodeBlock: boolean;
 };
 
-export type Section = {
+export type Heading = {
   /** The number of `#` characters. */
   depth: number;
   /** The whole line, with the `#` characters. */
   heading: string;
   title: string;
+};
+
+export type Section = Heading & {
   /** The lines up to the next heading of any level, without fenced code blocks. */
   lines: string[];
 };
@@ -30,18 +33,21 @@ export function readLines(text: string): Line[] {
   });
 }
 
-/** Splits a Markdown text at its headings. What looks like a heading in a fenced code block is not one. */
+/** Reads the line as a heading. What looks like one in a fenced code block is not one. */
+export function readHeading({ text, inCodeBlock }: Line): Heading | undefined {
+  const [, marks, title] = (!inCodeBlock && /^ {0,3}(#{1,6})(?:\s+(.*))?$/.exec(text)) || [];
+  return marks === undefined ? undefined : { depth: marks.length, heading: text.trim(), title: title?.trim() ?? "" };
+}
+
+/** Splits a Markdown text at its headings. */
 export function readSections(text: string): Section[] {
   const sections: Section[] = [];
-  for (const { text: line, inCodeBlock } of readLines(text)) {
-    if (inCodeBlock) {
-      continue;
-    }
-    const [, marks, title] = /^ {0,3}(#{1,6})(?:\s+(.*))?$/.exec(line) ?? [];
-    if (marks === undefined) {
-      sections.at(-1)?.lines.push(line);
-    } else {
-      sections.push({ depth: marks.length, heading: line.trim(), title: title?.trim() ?? "", lines: [] });
+  for (const line of readLines(text)) {
+    const heading = readHeading(line);
+    if (heading !== undefined) {
+      sections.push({ ...heading, lines: [] });
+    } else if (!line.inCodeBlock) {
+      sections.at(-1)?.lines.push(line.text);
     }
   }
   return sections;

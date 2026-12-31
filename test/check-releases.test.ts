@@ -106,12 +106,15 @@ for (const [version, entry, level, highest] of [
   ["2.0.0", changes.minor, "major", '"Minor Changes"'],
   ["2.0.0", "### Major Changes\n\n" + changes.patch, "major", '"Patch Changes"'],
   ["1.0.1", "Just text.", "patch", "missing"],
+  ["1.0.1", `### Major Changes\n\nA paragraph.\n\n${changes.patch}`, "patch", '"Major Changes"'],
+  ["1.0.1", `### Major Changes\n\n#### Settings\n\n- Something else.\n\n${changes.patch}`, "patch", '"Major Changes"'],
+  ["1.0.1", `### Minor Changes\n\n\`\`\`sh\nnew command\n\`\`\`\n\n${changes.patch}`, "patch", '"Minor Changes"'],
 ] as const) {
-  test(`check reports ${version} after 1.0.0 when the highest change group is ${highest}`, (t) => {
+  test(`check reports ${version} after 1.0.0 when the highest change group is ${highest}: ${JSON.stringify(entry)}`, (t) => {
     const repository = createReleasedRepository(t, "1.0.0");
     prepareVersion(repository, version, entry);
     assert.deepEqual(checkProblems(repository), [
-      `${skill}: ${version} is a ${level} version, but the highest group with changes in its changelog entry is ${highest}`,
+      `${skill}: ${version} is a ${level} version, but the highest group with text in its changelog entry is ${highest}`,
     ]);
   });
 }

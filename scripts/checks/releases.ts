@@ -62,11 +62,11 @@ function checkNewVersion(root: string, skill: ToolingSkill, version: string, lat
     reasons.push(`the newest entry in CHANGELOG.md is for ${newest.version}, but the version is ${version}`);
   }
   if (level !== undefined && isDescribed) {
-    const highest = levels.find((candidate) => groups.some((group) => group.level === candidate && group.changes.length > 0));
+    const highest = levels.find((candidate) => groups.some((group) => group.level === candidate && !group.isEmpty));
     if (highest !== level) {
       const found = highest === undefined ? "missing" : `"${groupTitles[highest]}"`;
       reasons.push(
-        `${version} is a ${level} version, but the highest group with changes in its changelog entry is ${found}`,
+        `${version} is a ${level} version, but the highest group with text in its changelog entry is ${found}`,
       );
     }
   }
