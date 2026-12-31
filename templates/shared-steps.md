@@ -1,16 +1,14 @@
 ## Which case applies
 
-Compare `metadata.version` above (the installed version) with `applied` in the root state file, `.agents/skill-state/{{skill}}.md`.
+Compare `metadata.version` above (the installed version) with `applied` in the root state file, `.agents/skill-state/{{skill}}.md`. The first row that fits wins:
 
 | Situation | Do |
 | --- | --- |
-| You are here for another task, such as adding a dependency or changing a setting | [Everyday work](#everyday-work) |
 | Installed is older than `applied` | Use none of the guidelines and leave the state file alone. Tell the user to update the skill. Continue with work that does not need the guidelines. If that work deviates from what the repository applied, say that the deviation is not recorded yet. |
+| You are here for another task, such as adding a dependency or changing a setting | [Everyday work](#everyday-work) |
 | No state file | [First use](#first-use) |
 | Installed has a newer major version than `applied` | [Major update](#major-update) |
 | Same major version | Change nothing, not even `applied`, unless the user asks for a [full check](#full-check). |
-
-Check the "older than `applied`" row first, also for everyday work.
 
 ## Several tooling skills at once
 
@@ -54,13 +52,13 @@ Each section is `skipped`, `adapted` or `answered` (an answer the repository's c
 ## First use
 
 1. [Compare with all guidelines](#compare-with-all-guidelines), then ask.
-2. Make the changes. Create the root state file with the installed version as `applied`, and the recorded decisions.
+2. [Make the changes](#make-the-changes). Create the root state file with the installed version as `applied`, and the recorded decisions.
 3. [Finish](#finish).
 
 ## Full check
 
 1. [Compare with all guidelines](#compare-with-all-guidelines), then ask.
-2. Make the agreed changes, also to recorded decisions. Leave `applied` as it is.
+2. [Make the changes](#make-the-changes), also to recorded decisions. Leave `applied` as it is.
 3. [Finish](#finish).
 
 ## Major update
@@ -72,7 +70,7 @@ Aim for the combined result; do not replay each version. Steps 1 to 3 only read;
 3. Ask.
 4. Update the state files: remove quoted recommendations, carry over decisions on renamed, split and merged guidelines, and delete those on removed guidelines and those the advice now matches.
 5. Run the required steps, in version order.
-6. Make the changes, and do the cleanups that still apply and do not contradict the current guidelines.
+6. [Make the changes](#make-the-changes), and do the cleanups that still apply and do not contradict the current guidelines.
 7. Set `applied` to the installed version, then [finish](#finish).
 
 ## Compare with all guidelines
@@ -87,15 +85,19 @@ Go through every guideline and compare settings, not text. Also look for the rep
 | The setting is missing, or the changelog shows it is the old advice | Change it |
 | The setting has another value, or the repository does it another way | Ask: follow the guideline, or record a decision with a reason? |
 
-Ask all questions together, each with your recommendation.
+Ask all questions together, each with your recommendation. Done when the user has answered every one.
 
-In files with other content, such as `package.json`, change only the settings a guideline names, and keep other content, comments and order. If the repository already has a place for a kind of file, use it instead of the default path.
+## Make the changes
+
+In files with other content, such as `package.json`, change only the settings a guideline names, and keep other content, comments and order. If the repository already has a place for a kind of file, use it instead of the default path. Done when every outcome of the comparison is carried out, and every skipped, adapted or answered guideline is in a state file.
 
 ## Finish
 
 1. Run the repository's own checks. If one fails only because it enforces the old advice, change or remove it and say so. If it has a reason of its own, or the reason is unclear, treat that as a deviation and ask. Never weaken a check just to make it pass.
 2. After a first use, full check or major update, look for [improvements](#improvements) among the recorded decisions.
 3. Summarise for the pull request: what changed, and which decisions were added, kept, changed or deleted. The skill update, the changes and `applied` belong in one pull request.
+
+Done when the checks pass or the user knows why one still fails, every difference is resolved or recorded, and the summary is written.
 
 ## Everyday work
 

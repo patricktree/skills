@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -67,6 +68,14 @@ export function createRepository(t: TestContext, files: Record<string, string>):
   }
   repository.commit();
   return repository;
+}
+
+/** The problems that `check` reports, one per line. It has to fail if there are any, and pass otherwise. */
+export function checkProblems(repository: TemporaryRepository): string[] {
+  const { exitCode, output } = repository.run("check");
+  const problems = output.split("\n").filter((line) => line !== "");
+  assert.equal(exitCode, problems.length === 0 ? 0 : 1, output);
+  return problems;
 }
 
 /** Keeps the machine's Git settings, and the repository of a surrounding Git hook, out of the tests. */

@@ -103,6 +103,18 @@ test("build-releases takes the text of a release from the changelog entry of its
   assert.equal(repository.read("dist/releases/second/v2.1.0/notes.md"), "### Minor Changes\n\n- Something new.\n");
 });
 
+test("build-releases keeps a code block with a shorter fence and a heading inside the text of its release", (t) => {
+  const repository = createSkills(t);
+  const text = "First.\n\n````md\n```\n## not a version\n````\n\nLast.";
+  repository.write("skills/tooling/first/CHANGELOG.md", `# Changelog\n\n## 1.0.0\n\n${text}\n\n## 0.9.0\n\nOlder.\n`);
+  repository.commit();
+
+  const { exitCode, output } = repository.run("build-releases", environment);
+
+  assert.equal(exitCode, 0, output);
+  assert.equal(repository.read("dist/releases/first/v1.0.0/notes.md"), `${text}\n`);
+});
+
 test("build-releases reports every version without a changelog entry, and builds nothing", (t) => {
   const repository = createSkills(t);
   repository.run("build-releases", environment);

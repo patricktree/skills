@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { createRepository, repositoryFiles, skillFile, type TemporaryRepository } from "./temporary-repository.ts";
+import { checkProblems, createRepository, repositoryFiles, skillFile, type TemporaryRepository } from "./temporary-repository.ts";
 
 const folder = "skills/tooling/tooling-guidelines-example";
 const skill = "tooling-guidelines-example";
@@ -23,13 +23,6 @@ function prepareVersion(repository: TemporaryRepository, version: string, entry:
   assert.equal(repository.run("generate").exitCode, 0);
 }
 
-function check(repository: TemporaryRepository): string[] {
-  const { exitCode, output } = repository.run("check");
-  const problems = output.split("\n").filter((line) => line !== "");
-  assert.equal(exitCode, problems.length === 0 ? 0 : 1, output);
-  return problems;
-}
-
 const changes = {
   major: "### Major Changes\n\n- The state file has a new format.",
   minor: "### Minor Changes\n\n- Something new.",
@@ -38,10 +31,18 @@ const changes = {
 
 test("check accepts a released version that is identical to its tag, also when a later one exists", (t) => {
   const repository = createReleasedRepository(t, "1.0.0", "1.0.1");
-  assert.deepEqual(check(repository), []);
+  assert.deepEqual(checkProblems(repository), []);
 
   repository.git("checkout", "--quiet", `${skill}/v1.0.0`);
-  assert.deepEqual(check(repository), []);
+  assert.deepEqual(checkProblems(repository), []);
+});
+
+test("check reports a reverted release, although the skill is identical to an older tag", (t) => {
+  const repository = createReleasedRepository(t, "1.0.0", "1.1.0");
+  repository.git("revert", "--no-edit", "HEAD");
+  assert.deepEqual(checkProblems(repository), [
+    `${skill}: version 1.0.0 is lower than the latest release 1.1.0; a mistake is fixed with a higher version`,
+  ]);
 });
 
 test("check reports every file that differs from the tag of the version, committed or not", (t) => {
@@ -55,10 +56,10 @@ test("check reports every file that differs from the tag of the version, committ
     `${skill}: differs from its release tag ${skill}/v1.0.0 (CHANGELOG.md, SKILL.md, extra fïle.md); a change needs a new version`,
   ];
   repository.write(`${folder}/CHANGELOG.md`, "# Changelog\n\n## 1.0.0\n\nEdited.\n");
-  assert.deepEqual(check(repository), expected);
+  assert.deepEqual(checkProblems(repository), expected);
 
   repository.commit();
-  assert.deepEqual(check(repository), expected);
+  assert.deepEqual(checkProblems(repository), expected);
 });
 
 test("check requires 1.0.0 for a skill without a release tag", (t) => {
@@ -66,10 +67,10 @@ test("check requires 1.0.0 for a skill without a release tag", (t) => {
   repository.git("tag", "tooling-guidelines-other/v3.0.0");
   repository.git("tag", `${skill}-more/v2.0.0`);
   prepareVersion(repository, "1.0.0", "First version.");
-  assert.deepEqual(check(repository), []);
+  assert.deepEqual(checkProblems(repository), []);
 
   prepareVersion(repository, "1.0.1", changes.patch);
-  assert.deepEqual(check(repository), [
+  assert.deepEqual(checkProblems(repository), [
     `${skill}: version 1.0.1 has no release tag before it, so it must be 1.0.0 (if tags are missing here, run \`git fetch --tags\`)`,
   ]);
 });
@@ -84,7 +85,7 @@ for (const [version, entry] of [
   test(`check accepts ${version} after 1.10.3 with "${entry.split("\n")[0]}" first`, (t) => {
     const repository = createReleasedRepository(t, "1.9.0", "1.10.3", "1.2.0");
     prepareVersion(repository, version, entry);
-    assert.deepEqual(check(repository), []);
+    assert.deepEqual(checkProblems(repository), []);
   });
 }
 
@@ -92,7 +93,7 @@ for (const version of ["1.10.5", "1.11.1", "1.12.0", "2.0.1", "3.0.0", "1.9.1"])
   test(`check reports ${version} after 1.10.3`, (t) => {
     const repository = createReleasedRepository(t, "1.9.0", "1.10.3");
     prepareVersion(repository, version, changes.patch);
-    assert.deepEqual(check(repository), [
+    assert.deepEqual(checkProblems(repository), [
       `${skill}: version ${version} is not one step above the latest release 1.10.3; use 1.10.4, 1.11.0 or 2.0.0`,
     ]);
   });
@@ -102,23 +103,26 @@ test("check reports a new version without its own changelog entry", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");
   prepareVersion(repository, "1.0.1", changes.patch);
   repository.write(`${folder}/CHANGELOG.md`, `# Changelog\n\n## 1.0.0\n\n${changes.patch}\n\n## 1.0.1\n\nWrong order.\n`);
-  assert.deepEqual(check(repository), [
+  assert.deepEqual(checkProblems(repository), [
     `${skill}: the newest entry in CHANGELOG.md is for 1.0.0, but the version is 1.0.1`,
   ]);
 });
 
-for (const [version, entry, step, highest] of [
+for (const [version, entry, level, highest] of [
   ["1.0.1", changes.minor, "patch", '"Minor Changes"'],
   ["1.1.0", `${changes.major}\n\n${changes.minor}`, "minor", '"Major Changes"'],
   ["2.0.0", changes.minor, "major", '"Minor Changes"'],
   ["2.0.0", "### Major Changes\n\n" + changes.patch, "major", '"Patch Changes"'],
   ["1.0.1", "Just text.", "patch", "missing"],
+  ["1.0.1", `### Major Changes\n\nA paragraph.\n\n${changes.patch}`, "patch", '"Major Changes"'],
+  ["1.0.1", `### Major Changes\n\n#### Settings\n\n- Something else.\n\n${changes.patch}`, "patch", '"Major Changes"'],
+  ["1.0.1", `### Minor Changes\n\n\`\`\`sh\nnew command\n\`\`\`\n\n${changes.patch}`, "patch", '"Minor Changes"'],
 ] as const) {
-  test(`check reports ${version} after 1.0.0 when the highest change group is ${highest}`, (t) => {
+  test(`check reports ${version} after 1.0.0 when the highest change group is ${highest}: ${JSON.stringify(entry)}`, (t) => {
     const repository = createReleasedRepository(t, "1.0.0");
     prepareVersion(repository, version, entry);
-    assert.deepEqual(check(repository), [
-      `${skill}: ${version} is a ${step} version, but the highest group with changes in its changelog entry is ${highest}`,
+    assert.deepEqual(checkProblems(repository), [
+      `${skill}: ${version} is a ${level} version, but the highest group with text in its changelog entry is ${highest}`,
     ]);
   });
 }
@@ -129,22 +133,43 @@ const other = "### `other`: Other\n\n**Do:** it.\n";
 test("check accepts new and removed guideline IDs in a major version that names them", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");
   prepareVersion(repository, "2.0.0", "### Major Changes\n\n- **`example`: renamed.** It is now `other`.", other);
-  assert.deepEqual(check(repository), []);
+  assert.deepEqual(checkProblems(repository), []);
+
+  prepareVersion(repository, "2.0.0", "### Major Changes\n\n- **`other`: added.** New.\n- **`example`: removed.** Old.", other);
+  assert.deepEqual(checkProblems(repository), []);
+
+  prepareVersion(repository, "2.0.0", "### Major Changes\n\n- **`example`: split.** Why.\n\n  It is now `other`.", other);
+  assert.deepEqual(checkProblems(repository), []);
 });
 
 test("check reports added and removed guideline IDs that the major version does not name", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");
   prepareVersion(repository, "2.0.0", `${changes.major}\n\n### Patch Changes\n\n- \`other\` is new.`, other);
-  assert.deepEqual(check(repository), [
-    `${skill}: the guideline \`other\` is new since 1.0.0, but no entry under "Major Changes" of 2.0.0 names it`,
-    `${skill}: the guideline \`example\` is gone since 1.0.0, but no entry under "Major Changes" of 2.0.0 names it`,
+  assert.deepEqual(checkProblems(repository), [
+    `${skill}: the guideline \`other\` is new since 1.0.0, but no entry under "Major Changes" of 2.0.0 that adds, removes, renames, splits or merges guidelines names it`,
+    `${skill}: the guideline \`example\` is gone since 1.0.0, but no entry under "Major Changes" of 2.0.0 that adds, removes, renames, splits or merges guidelines names it`,
   ]);
 });
+
+for (const [problem, entry] of [
+  ["of another kind", "- **`example`: changed.** It is now part of `other`."],
+  ["with a plain title", "- **New structure.** `example` is now `other`."],
+  ["next to one of the right kind", "- **`third`: removed.** Nothing.\n- **New structure.** `example` is now `other`."],
+] as const) {
+  test(`check reports added and removed guideline IDs that are only named in an entry ${problem}`, (t) => {
+    const repository = createReleasedRepository(t, "1.0.0");
+    prepareVersion(repository, "2.0.0", `### Major Changes\n\n${entry}`, other);
+    assert.deepEqual(checkProblems(repository), [
+      `${skill}: the guideline \`other\` is new since 1.0.0, but no entry under "Major Changes" of 2.0.0 that adds, removes, renames, splits or merges guidelines names it`,
+      `${skill}: the guideline \`example\` is gone since 1.0.0, but no entry under "Major Changes" of 2.0.0 that adds, removes, renames, splits or merges guidelines names it`,
+    ]);
+  });
+}
 
 test("check reports a new guideline ID in a minor version", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");
   prepareVersion(repository, "1.1.0", changes.minor, `${example}\n${other}`);
-  assert.deepEqual(check(repository), [
+  assert.deepEqual(checkProblems(repository), [
     `${skill}: the guideline \`other\` is new since 1.0.0, which needs a major version with an entry that names it`,
   ]);
 });
@@ -152,7 +177,7 @@ test("check reports a new guideline ID in a minor version", (t) => {
 test("check needs no major version when only the title of a guideline changes", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");
   prepareVersion(repository, "1.0.1", changes.patch, example);
-  assert.deepEqual(check(repository), []);
+  assert.deepEqual(checkProblems(repository), []);
 });
 
 test("check gives the same result on a branch, in the merge commit of a pull request and on main", (t) => {
@@ -160,14 +185,14 @@ test("check gives the same result on a branch, in the merge commit of a pull req
   repository.git("checkout", "--quiet", "-b", "change");
   prepareVersion(repository, "1.2.0", changes.patch);
   repository.commit();
-  const expected = check(repository);
+  const expected = checkProblems(repository);
   assert.equal(expected.length, 1);
 
   repository.git("checkout", "--quiet", "--detach", "main");
   repository.git("merge", "--quiet", "--no-ff", "--message", "merge", "change");
-  assert.deepEqual(check(repository), expected);
+  assert.deepEqual(checkProblems(repository), expected);
 
   repository.git("checkout", "--quiet", "main");
   repository.git("merge", "--quiet", "change");
-  assert.deepEqual(check(repository), expected);
+  assert.deepEqual(checkProblems(repository), expected);
 });

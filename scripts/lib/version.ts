@@ -10,10 +10,11 @@ export function compareVersions(a: Version, b: Version): number {
   return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 }
 
-export type Step = "major" | "minor" | "patch";
+/** How much a new version changes. */
+export type Level = "major" | "minor" | "patch";
 
 /** The versions that may follow a release. */
-export function nextVersions([major, minor, patch]: Version): Record<Step, string> {
+export function nextVersions([major, minor, patch]: Version): Record<Level, string> {
   return {
     patch: `${major}.${minor}.${patch + 1}`,
     minor: `${major}.${minor + 1}.0`,

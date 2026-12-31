@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { createRepository, repositoryFiles, skillFile } from "./temporary-repository.ts";
+import { checkProblems, createRepository, repositoryFiles, skillFile } from "./temporary-repository.ts";
 
 /** The problems that `check` reports for a repository with one tooling skill, which is complete except for `skill`. */
 function check(t: TestContext, skill: Parameters<typeof skillFile>[0], edit = (text: string) => text): string[] {
@@ -8,10 +8,7 @@ function check(t: TestContext, skill: Parameters<typeof skillFile>[0], edit = (t
   repository.run("generate");
   const file = "skills/tooling/tooling-guidelines-example/SKILL.md";
   repository.write(file, edit(repository.read(file)));
-  const { exitCode, output } = repository.run("check");
-  const problems = output.split("\n").filter((line) => line !== "");
-  assert.equal(exitCode, problems.length === 0 ? 0 : 1, output);
-  return problems;
+  return checkProblems(repository);
 }
 
 test("check reports a name that differs from the skill's folder", (t) => {
@@ -88,6 +85,15 @@ for (const heading of [
   });
 }
 
+for (const heading of ["### `sneaky`: New", "## `sneaky`: New", "### `sneaky` New"]) {
+  test(`check reports the guideline "${heading}" above the section "Guidelines"`, (t) => {
+    const edit = (text: string) => text.replace("## Guidelines", `${heading}\n\n**Do:** it.\n\n## Guidelines`);
+    assert.deepEqual(check(t, {}, edit), [
+      `tooling-guidelines-example: the guideline heading "${heading}" is above "## Guidelines"`,
+    ]);
+  });
+}
+
 test("check reports a guideline ID that is used twice", (t) => {
   const guidelines = "### `same`: One\n\n**Do:** it.\n\n### `same`: Two\n\n**Do:** it.\n";
   assert.deepEqual(check(t, { guidelines }), [
@@ -101,6 +107,38 @@ test('check reports each guideline without a "Do"', (t) => {
   assert.deepEqual(check(t, { guidelines }), [
     'tooling-guidelines-example: the guideline `none` has no "**Do:**"',
     'tooling-guidelines-example: the guideline `only-in-code` has no "**Do:**"',
+  ]);
+});
+
+test('check reports each guideline with an empty "Do"', (t) => {
+  const guidelines = `### \`nothing\`: Nothing
+
+**Do:**
+
+### \`next-part\`: Next part
+
+**Do:**
+
+**Avoid:** it.
+
+### \`no-reason\`: Only code
+
+**Do:**
+
+\`\`\`json
+{}
+\`\`\`
+
+### \`list\`: A list below
+
+**Do:**
+
+- This.
+`;
+  assert.deepEqual(check(t, { guidelines }), [
+    'tooling-guidelines-example: the "**Do:**" of the guideline `nothing` has no text',
+    'tooling-guidelines-example: the "**Do:**" of the guideline `next-part` has no text',
+    'tooling-guidelines-example: the "**Do:**" of the guideline `no-reason` has no text',
   ]);
 });
 
@@ -119,10 +157,7 @@ function checkChangelog(t: TestContext, changelog: string | undefined): string[]
     ...(changelog === undefined ? {} : { "skills/tooling/tooling-guidelines-example/CHANGELOG.md": changelog }),
   });
   repository.run("generate");
-  return repository
-    .run("check")
-    .output.split("\n")
-    .filter((line) => line !== "");
+  return checkProblems(repository);
 }
 
 test("check reports a missing and an empty changelog", (t) => {

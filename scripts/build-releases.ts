@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { reportProblems } from "./lib/problem.ts";
-import { discoveryIndex, packSkill, releaseTag } from "./lib/releases.ts";
+import { releaseTag } from "./lib/release-tags.ts";
+import { discoveryIndex, packSkill } from "./lib/releases.ts";
 import { readToolingSkills } from "./lib/tooling-skills.ts";
 
 // Builds the release of every skill's current version, without publishing anything. The release
@@ -30,7 +31,7 @@ fs.rmSync(output, { recursive: true, force: true });
 if (problems.length === 0) {
   const archives = releases.map(({ folder, skill }) => packSkill(root, folder, skill));
   for (const { skill, notes } of releases) {
-    const tag = releaseTag(skill);
+    const tag = releaseTag(skill.name, skill.version);
     const assets = path.join(output, tag, "assets");
     fs.mkdirSync(assets, { recursive: true });
     fs.writeFileSync(path.join(output, tag, "notes.md"), `${notes}\n`);
