@@ -1,11 +1,6 @@
-import { groupTitles, readChangeGroups } from "../lib/change-groups.ts";
-import { guidelineId } from "../lib/guidelines.ts";
+import { groupTitles, kinds, readChangeGroups } from "../lib/change-groups.ts";
 import type { Problem } from "../lib/problem.ts";
 import type { ToolingSkill } from "../lib/tooling-skills.ts";
-
-const kinds = ["added", "changed", "removed", "renamed", "split", "merged"];
-const startsWithId = new RegExp(`^[-*+]\\s+(?:\\*\\*)?\`(${guidelineId})\``);
-const startsWithIdAndKind = new RegExp(`^[-*+]\\s+\\*\\*\`${guidelineId}\`: (?:${kinds.join("|")})\\.\\*\\*`);
 
 /** The changelog can be read, and major changes that start with an ID use one of the six kinds. */
 export function checkChangelog(skills: ToolingSkill[]): Problem[] {
@@ -32,10 +27,9 @@ function findReasons(version: string, text: string): string[] {
       return [];
     }
     return changes
-      .filter((change) => !startsWithIdAndKind.test(change))
-      .flatMap((change) => startsWithId.exec(change)?.[1] ?? [])
+      .filter(({ id, kind }) => id !== undefined && kind === undefined)
       .map(
-        (id) =>
+        ({ id }) =>
           `the major change of \`${id}\` in ${version} does not start with "**\`${id}\`: <kind>.**", where the kind is ${kinds.slice(0, -1).join(", ")} or ${kinds.at(-1)}`,
       );
   });

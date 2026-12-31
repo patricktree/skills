@@ -126,16 +126,37 @@ test("check accepts new and removed guideline IDs in a major version that names 
   const repository = createReleasedRepository(t, "1.0.0");
   prepareVersion(repository, "2.0.0", "### Major Changes\n\n- **`example`: renamed.** It is now `other`.", other);
   assert.deepEqual(checkProblems(repository), []);
+
+  prepareVersion(repository, "2.0.0", "### Major Changes\n\n- **`other`: added.** New.\n- **`example`: removed.** Old.", other);
+  assert.deepEqual(checkProblems(repository), []);
+
+  prepareVersion(repository, "2.0.0", "### Major Changes\n\n- **`example`: split.** Why.\n\n  It is now `other`.", other);
+  assert.deepEqual(checkProblems(repository), []);
 });
 
 test("check reports added and removed guideline IDs that the major version does not name", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");
   prepareVersion(repository, "2.0.0", `${changes.major}\n\n### Patch Changes\n\n- \`other\` is new.`, other);
   assert.deepEqual(checkProblems(repository), [
-    `${skill}: the guideline \`other\` is new since 1.0.0, but no entry under "Major Changes" of 2.0.0 names it`,
-    `${skill}: the guideline \`example\` is gone since 1.0.0, but no entry under "Major Changes" of 2.0.0 names it`,
+    `${skill}: the guideline \`other\` is new since 1.0.0, but no entry under "Major Changes" of 2.0.0 that adds, removes, renames, splits or merges guidelines names it`,
+    `${skill}: the guideline \`example\` is gone since 1.0.0, but no entry under "Major Changes" of 2.0.0 that adds, removes, renames, splits or merges guidelines names it`,
   ]);
 });
+
+for (const [problem, entry] of [
+  ["of another kind", "- **`example`: changed.** It is now part of `other`."],
+  ["with a plain title", "- **New structure.** `example` is now `other`."],
+  ["next to one of the right kind", "- **`third`: removed.** Nothing.\n- **New structure.** `example` is now `other`."],
+] as const) {
+  test(`check reports added and removed guideline IDs that are only named in an entry ${problem}`, (t) => {
+    const repository = createReleasedRepository(t, "1.0.0");
+    prepareVersion(repository, "2.0.0", `### Major Changes\n\n${entry}`, other);
+    assert.deepEqual(checkProblems(repository), [
+      `${skill}: the guideline \`other\` is new since 1.0.0, but no entry under "Major Changes" of 2.0.0 that adds, removes, renames, splits or merges guidelines names it`,
+      `${skill}: the guideline \`example\` is gone since 1.0.0, but no entry under "Major Changes" of 2.0.0 that adds, removes, renames, splits or merges guidelines names it`,
+    ]);
+  });
+}
 
 test("check reports a new guideline ID in a minor version", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");

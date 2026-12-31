@@ -77,7 +77,10 @@ function checkNewVersion(root: string, skill: ToolingSkill, version: string, lat
   return reasons;
 }
 
-/** A guideline ID appears or disappears only in a major version with an entry that names it. */
+/**
+ * A guideline ID appears or disappears only in a major version with an entry that names it. An entry of
+ * the kind "changed" does not count, because agents would then not carry over or delete decisions.
+ */
 function compareGuidelineIds(
   releasedText: string,
   text: string,
@@ -88,8 +91,12 @@ function compareGuidelineIds(
   if (before === undefined || now === undefined) {
     return [];
   }
-  const majorLines = groups.filter((group) => group.level === "major").flatMap(({ lines }) => lines);
-  const isNamed = (id: string) => majorLines.some((line) => line.includes(`\`${id}\``));
+  const lines = groups
+    .filter((group) => group.level === "major")
+    .flatMap((group) => group.changes)
+    .filter(({ kind }) => kind !== undefined && kind !== "changed")
+    .flatMap((change) => change.lines);
+  const isNamed = (id: string) => lines.some((line) => line.includes(`\`${id}\``));
   const changes = [
     ...[...new Set(now)].filter((id) => !before.includes(id)).map((id) => ({ id, change: "new" })),
     ...before.filter((id) => !now.includes(id)).map((id) => ({ id, change: "gone" })),
@@ -99,6 +106,10 @@ function compareGuidelineIds(
     if (level !== "major") {
       return [`${reason}, which needs a major version with an entry that names it`];
     }
-    return isNamed(id) ? [] : [`${reason}, but no entry under "${groupTitles.major}" of ${version} names it`];
+    return isNamed(id)
+      ? []
+      : [
+          `${reason}, but no entry under "${groupTitles.major}" of ${version} that adds, removes, renames, splits or merges guidelines names it`,
+        ];
   });
 }
