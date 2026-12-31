@@ -12,13 +12,16 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      # The repository's settings allow only GitHub's own actions, pinned to a full commit SHA.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Installs pnpm and Node.js as pinned in package.json, and the dependencies.
-      - uses: pnpm/setup@v3
-        with:
-          require-lockfile: true
+      # Runs outside the checkout, because `devEngines` in package.json blocks npm there.
+      - name: Install pnpm as pinned in package.json
+        working-directory: ${{ runner.temp }}
+        run: npm install --global "pnpm@$(jq --exit-status --raw-output .devEngines.packageManager.version "$GITHUB_WORKSPACE/package.json")"
+      # Also installs Node.js as pinned in package.json.
+      - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm check
