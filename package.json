@@ -5,6 +5,7 @@
   "scripts": {
     "generate": "node scripts/generate.ts",
     "check": "node scripts/check.ts",
+    "build-releases": "node scripts/build-releases.ts",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc"
   },
