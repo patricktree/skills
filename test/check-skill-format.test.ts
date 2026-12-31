@@ -85,6 +85,15 @@ for (const heading of [
   });
 }
 
+for (const heading of ["### `sneaky`: New", "## `sneaky`: New", "### `sneaky` New"]) {
+  test(`check reports the guideline "${heading}" above the section "Guidelines"`, (t) => {
+    const edit = (text: string) => text.replace("## Guidelines", `${heading}\n\n**Do:** it.\n\n## Guidelines`);
+    assert.deepEqual(check(t, {}, edit), [
+      `tooling-guidelines-example: the guideline heading "${heading}" is above "## Guidelines"`,
+    ]);
+  });
+}
+
 test("check reports a guideline ID that is used twice", (t) => {
   const guidelines = "### `same`: One\n\n**Do:** it.\n\n### `same`: Two\n\n**Do:** it.\n";
   assert.deepEqual(check(t, { guidelines }), [

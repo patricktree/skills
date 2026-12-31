@@ -12,10 +12,11 @@ function findReasons(text: string): string[] {
   if (read === undefined) {
     return ['SKILL.md has no section "## Guidelines"'];
   }
-  const { guidelines, malformed } = read;
+  const { guidelines, malformed, misplaced } = read;
   const ids = guidelines.map(({ id }) => id);
   const repeatedIds = new Set(ids.filter((id, index) => ids.indexOf(id) !== index));
   return [
+    ...misplaced.map(({ heading }) => `the guideline heading "${heading}" is above "## Guidelines"`),
     ...malformed.map(({ heading }) => `the heading "${heading}" does not have the form "### \`<id>\`: <Title>"`),
     ...[...repeatedIds].map((id) => `the guideline ID \`${id}\` is used more than once`),
     ...guidelines
