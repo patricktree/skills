@@ -1,0 +1,28 @@
+{
+  "name": "patricktree",
+  "owner": {
+    "name": "patricktree"
+  },
+  "plugins": [
+    {
+      "name": "tooling-guidelines-pnpm",
+      "description": "pnpm guidelines: version pinning, pnpm-workspace.yaml settings, build scripts and catalogs. Use when setting up pnpm, changing its configuration or replacing npx, or when applying or updating these guidelines.",
+      "version": "1.0.0",
+      "source": "./skills/tooling",
+      "strict": false,
+      "skills": [
+        "./tooling-guidelines-pnpm"
+      ]
+    },
+    {
+      "name": "tooling-guidelines-typescript",
+      "description": "TypeScript guidelines: tsconfig presets, compiler options, module settings, project references, build models and import specifiers. Use when setting up TypeScript, changing a tsconfig or how TypeScript is built, or when applying or updating these guidelines.",
+      "version": "1.0.0",
+      "source": "./skills/tooling",
+      "strict": false,
+      "skills": [
+        "./tooling-guidelines-typescript"
+      ]
+    }
+  ]
+}
