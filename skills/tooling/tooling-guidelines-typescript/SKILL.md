@@ -2,7 +2,7 @@
 name: tooling-guidelines-typescript
 description: "TypeScript guidelines: tsconfig presets, compiler options, module settings, project references, build models and import specifiers. Use when setting up TypeScript, changing a tsconfig or how TypeScript is built, or when applying or updating these guidelines."
 metadata:
-  version: "1.0.0"
+  version: "2.0.0"
 ---
 
 # Tooling guidelines: TypeScript
@@ -110,13 +110,12 @@ A difference is an improvement if **its reason would also hold in other reposito
 
 ### `strict-type-checking`: Check more than `strict`
 
-**Do:** set these six options, all part of the `base` preset:
+**Do:** set these five options, all part of the `base` preset:
 
 - `allowUnreachableCode: false`: unreachable code is usually a mistake, and by default only the editor hints at it.
 - `exactOptionalPropertyTypes`: a missing property and one set to `undefined` behave differently, for example with `in` and object spread.
 - `noFallthroughCasesInSwitch`: a forgotten `break` is hard to see in review.
 - `noImplicitOverride`: renaming a method in a base class otherwise leaves a method behind that no longer overrides anything.
-- `noPropertyAccessFromIndexSignature`: bracket access shows that a key is not known to exist, so typos stand out.
 - `noUncheckedIndexedAccess`: an array element or record entry may be missing.
 
 ### `module-setting`: Choose `module` by who processes the code
@@ -141,7 +140,7 @@ A difference is an improvement if **its reason would also hold in other reposito
 
 ### `language-target`: Always set `target`
 
-**Do:** `ES2024` if Node.js 24 is the oldest supported version, `ES2022` for older versions and browsers. Without `target`, a minor TypeScript update can change it.
+**Do:** `ES2024` if Node.js 24 is the oldest supported version, `ES2022` for older versions, `ES2023` for browsers. Without `target`, a minor TypeScript update can change it.
 
 ### `ambient-types`: List ambient types explicitly
 
@@ -173,7 +172,6 @@ Default location: in a monorepo, a private workspace package `tooling/config-typ
     "exactOptionalPropertyTypes": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
-    "noPropertyAccessFromIndexSignature": true,
     "noUncheckedIndexedAccess": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
@@ -185,7 +183,7 @@ Default location: in a monorepo, a private workspace package `tooling/config-typ
 { "compilerOptions": { "module": "Node20", "target": "ES2024" } }
 
 // environment: tsconfig.bundler.json
-{ "compilerOptions": { "module": "Preserve", "target": "ES2022" } }
+{ "compilerOptions": { "module": "Preserve", "target": "ES2023" } }
 
 // output: tsconfig.emit-declarations.json
 {

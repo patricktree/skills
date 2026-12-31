@@ -2,7 +2,7 @@
 name: tooling-guidelines-pnpm
 description: "pnpm guidelines: version pinning, pnpm-workspace.yaml settings, build scripts and catalogs. Use when setting up pnpm, changing its configuration or replacing npx, or when applying or updating these guidelines."
 metadata:
-  version: "1.0.0"
+  version: "2.0.0"
 ---
 
 # Tooling guidelines: pnpm
@@ -102,7 +102,7 @@ A difference is an improvement if **its reason would also hold in other reposito
 
 ## Guidelines
 
-These rely on pnpm's defaults for `strictDepBuilds`, `blockExoticSubdeps` and the release age, so none of them is set.
+These rely on pnpm's defaults for `strictDepBuilds` and `blockExoticSubdeps`, so neither is set.
 
 ### `pnpm-version`: Pin pnpm and block npm
 
@@ -153,11 +153,11 @@ Correct a package's wrong peer declaration with `packageExtensions`.
 
 ### `trust-policy`: Refuse versions with weaker publishing evidence
 
-**Do:** set these in `pnpm-workspace.yaml`. A version published with weaker evidence than earlier ones can be a sign of a stolen account. After 30 days, such an attack would likely be known.
+**Do:** set these in `pnpm-workspace.yaml`. A version published with weaker evidence than earlier ones can be a sign of a stolen account. After 90 days, such an attack would likely be known; some went unnoticed for more than 30.
 
 ```yaml
 trustPolicy: no-downgrade
-trustPolicyIgnoreAfter: 43200 # 30 days, in minutes
+trustPolicyIgnoreAfter: 129600 # 90 days, in minutes
 ```
 
 **Consider otherwise:** if it blocks legitimate updates too often.
@@ -166,10 +166,10 @@ trustPolicyIgnoreAfter: 43200 # 30 days, in minutes
 
 **Do:** in `allowBuilds`, set a package to `false` unless something the repository uses breaks without its build script. A build script runs foreign code on every machine that installs.
 
-### `catalogs`: Share related versions through named catalogs
+### `version-catalogs`: Share related versions through named catalogs
 
 **Do:** in a monorepo, use named catalogs in `pnpm-workspace.yaml` for related dependencies that several packages use, such as React and its types, so that they are updated together.
 
-### `update-notifier`: Turn off the update notice
+### `release-age`: Wait three days before installing a new version
 
-**Do:** set `updateNotifier: false` in `pnpm-workspace.yaml`. With a pinned pnpm, the notice is noise.
+**Do:** set `minimumReleaseAge: 4320` (in minutes) in `pnpm-workspace.yaml`. Most malicious versions are found and removed within days. Setting it also makes the limit strict.
