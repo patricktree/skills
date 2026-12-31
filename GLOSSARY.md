@@ -31,3 +31,7 @@ _Avoid_: Lock file, config
 **Major change**:
 A change to a **Tooling skill** that could give a **Consuming repository** that fully followed the previous version a different result, or raise a new question for it.
 _Avoid_: Breaking change
+
+**Improvement**:
+A difference between a **Consuming repository** and a **Tooling skill** whose reason would also hold in other repositories that use the tool.
+_Avoid_: Feedback, upstream change
