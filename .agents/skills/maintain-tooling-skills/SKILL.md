@@ -21,9 +21,9 @@ Every change goes through the four steps below. Two kinds need more:
 Start from the current `main` with all release tags (`git fetch --tags`), because versions are compared with the tags. Read the issue with its comments, if there is one, and the changelog of the skill.
 
 1. Check every claim against primary sources, for the tool version the skill supports: the tool's documentation, release notes and source code. Try out behaviour they leave open in a temporary project.
-2. Apply the glossary's test for an **improvement**: would the reason also hold in other repositories that use the tool?
+2. Decide whether the reason passes the glossary's test for an **improvement**.
 
-Done when each claim has a source or a reproduced result, and the test has an answer with its reason. Tell the user your verdict and wait for their agreement, because the next step is a public answer or a change to the advice.
+Done when each claim has a source or a reproduced result, and you can say why the reason passes or fails the test. Tell the user your verdict and wait for their agreement, because the next step is a public answer or a change to the advice.
 
 ## 2. Change the guideline, or close the issue
 
@@ -50,7 +50,7 @@ Done when the pull request is open and its checks pass. Leave the merge to the u
 
 ## Format of a guideline
 
-A guideline is the smallest piece of advice a repository could sensibly adopt or skip on its own, not one per setting or file.
+Divide advice as the glossary defines a **guideline**, not by setting or file.
 
 - The heading is ``### `<id>`: <Title>``. The ID is short and names the subject, not the advice, so that it survives a change of the advice. An ID that ever appeared in the changelog keeps its meaning forever; choose a different one for something new.
 - `**Do:**` with its reasons is required. `**Avoid:**` and `**Consider otherwise:**`, both with reasons, and `**See also:**` appear only when they have something to say.
@@ -59,7 +59,7 @@ A guideline is the smallest piece of advice a repository could sensibly adopt or
 
 ## Major, minor or patch
 
-Take a repository that fully followed the old version. Could applying the new version from scratch give any such repository a different result, or raise a new question for it? Then the change is **major**, however small it is.
+Test a change against the glossary's definition of a **major change**, as if the new version were applied from scratch. If it fits for any repository, the level is major, however small the change is.
 
 | Change | Level |
 | --- | --- |

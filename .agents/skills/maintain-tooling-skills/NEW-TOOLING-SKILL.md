@@ -4,7 +4,7 @@ A new tooling skill goes through the four steps in [`SKILL.md`](SKILL.md), with 
 
 ## Step 1: Review the tooling history once
 
-Improvements for a tool without a skill are not collected anywhere; they are only in the Git history of the maintainer's repositories.
+Practices for a tool without a skill are not collected anywhere; they are only in the Git history of the maintainer's repositories.
 
 1. Ask the user which repositories to review.
 2. In each one, go through the current configuration of the tool and every commit that changed it. Note each practice with its reason, and where repositories disagree.
@@ -30,12 +30,18 @@ Create `skills/tooling/tooling-guidelines-<tool>/` with only `SKILL.md` and `CHA
 
 The skill must work on its own, without another tooling skill installed. If it takes over a setting from another tooling skill, that skill gets a new major version in the same pull request.
 
-Let an agent complete a first use in a copy of a real repository, including that repository's own checks, and fix what it stumbles over.
+Let an agent complete a first use in a copy of a real repository, including that repository's own checks. Fix what it stumbles over in the skill, and repeat with a fresh copy and a fresh agent.
+
+Done when every guideline from the agreed list is in the skill, and a first use finishes without a problem that the skill causes.
 
 ## Step 3: Version 1.0.0
 
 The version is `1.0.0`, and its changelog entry only says that it is the first version. `pnpm generate` also adds the skill to the marketplace.
 
+Done when step 3 of `SKILL.md` is done and the marketplace lists the skill.
+
 ## Step 4: README
 
 Add the skill to the README in the same pull request, wherever it lists the tooling skills.
+
+Done when step 4 of `SKILL.md` is done and the README names the skill in each of those places.
