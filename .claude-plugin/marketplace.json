@@ -17,7 +17,7 @@
     },
     {
       "name": "tooling-guidelines-typescript",
-      "description": "TypeScript guidelines for tsconfig files, project references, build output and import specifiers. Use when setting up or upgrading TypeScript, changing a tsconfig, how TypeScript is built or how modules are imported, or when applying or updating these guidelines.",
+      "description": "TypeScript guidelines. Use when setting up or upgrading TypeScript, changing a tsconfig, how TypeScript is built or how modules are imported, or when applying or updating these guidelines.",
       "version": "1.0.0",
       "source": "./skills/tooling",
       "strict": false,

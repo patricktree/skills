@@ -1,6 +1,6 @@
 ---
 name: tooling-guidelines-typescript
-description: "TypeScript guidelines for tsconfig files, project references, build output and import specifiers. Use when setting up or upgrading TypeScript, changing a tsconfig, how TypeScript is built or how modules are imported, or when applying or updating these guidelines."
+description: "TypeScript guidelines. Use when setting up or upgrading TypeScript, changing a tsconfig, how TypeScript is built or how modules are imported, or when applying or updating these guidelines."
 metadata:
   version: "1.0.0"
 ---
@@ -135,7 +135,7 @@ A difference is an improvement if **its reason would also hold in other reposito
 
 ### `typescript-version`: Use TypeScript 7.1
 
-**Do:** depend on `typescript@^7.1.0`.
+**Do:** depend on `typescript@^7.1.0`. Version 7 checks and builds much faster than version 6, and 7.0 lacks the compiler API that some tools need.
 
 **Avoid:** keeping `typescript.tsdk` in the VS Code settings when only TypeScript 7 is left. It no longer ships the files that setting needs.
 
@@ -172,7 +172,7 @@ A difference is an improvement if **its reason would also hold in other reposito
 
 Neither setting models default imports from CommonJS packages reliably: `Preserve` can give them the wrong type, and code that passes under `Node20` can still fail in a bundler. Having to call `.default()` on a default import is the warning sign. Prefer the package's named imports, which work everywhere.
 
-A `Preserve` app with a project reference to a `Node20` package can get false errors (TS2322, TS2719) for a dependency whose ESM and CommonJS types are incompatible ([TypeScript #57553](https://github.com/microsoft/TypeScript/issues/57553)). Remove the reference between the packages, as `project-references` recommends, instead of changing the code.
+A `Preserve` app with a project reference to a `Node20` package can get false errors, such as TS2345, TS2322 or TS2719, for a dependency whose ESM and CommonJS types are incompatible ([TypeScript #57553](https://github.com/microsoft/TypeScript/issues/57553)). Through the reference, TypeScript picks the CommonJS types for the package's imports, but the ESM types for the app's own. Remove the reference between the packages, as `project-references` recommends, instead of changing the code.
 
 **Avoid:** setting `moduleResolution`. `module` implies the right one, and a config that overrides only `module` fails with TS5110 if its base sets it.
 
@@ -184,7 +184,7 @@ A `Preserve` app with a project reference to a `Node20` package can get false er
 
 ### `commonjs-source`: Write ESM
 
-**Do:** write ESM. For existing CommonJS source, keep `erasableSyntaxOnly`, and set `verbatimModuleSyntax: false` and `isolatedModules: true` in the package's own config, not in a preset.
+**Do:** write ESM, because Node.js can then run the source after only stripping its types, and bundlers read the same syntax. For existing CommonJS source, keep `erasableSyntaxOnly`, and set `verbatimModuleSyntax: false` and `isolatedModules: true` in the package's own config, not in a preset.
 
 - With `verbatimModuleSyntax` and `erasableSyntaxOnly` both on, CommonJS source has no typed way to import or export a value. Without the first, it can use normal `import` and `export` syntax, which also makes a later move to ESM easy.
 - `isolatedModules` is otherwise implied by `verbatimModuleSyntax`.
