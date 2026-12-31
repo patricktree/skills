@@ -155,7 +155,11 @@ pnpm then switches to this version, and npm and npx fail in the root folder.
 
 ### `node-version`: Let pnpm provide Node.js
 
-**Do:** pin a caret range on the newest LTS version, from `pnpm view node dist-tags.lts`, in the root `package.json`. An existing pin stays if its line is still LTS, which includes maintenance LTS.
+**Do:** pin a caret range on the newest LTS version in the root `package.json`. An existing pin stays if its line is still LTS, which includes maintenance LTS. The newest LTS version is the first one in Node.js's own list that has an `lts` name:
+
+```sh
+curl -fsSL https://nodejs.org/dist/index.json | jq -r 'map(select(.lts))[0].version[1:]'
+```
 
 ```json
 { "devEngines": { "runtime": { "name": "node", "version": "^<version>", "onFail": "download" } } }
