@@ -27,3 +27,7 @@ _Avoid_: Exception, override
 **State file**:
 The **Consuming repository**'s own record of its **Recorded decisions** for one **Tooling skill**, for the whole repository or for one package.
 _Avoid_: Lock file, config
+
+**Major change**:
+A change to a **Tooling skill** that could give a **Consuming repository** that fully followed the previous version a different result, or raise a new question for it.
+_Avoid_: Breaking change
