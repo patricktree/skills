@@ -1,0 +1,844 @@
+diff --git a/.agents/skill-state/tooling-guidelines-pnpm.md b/.agents/skill-state/tooling-guidelines-pnpm.md
+new file mode 100644
+index 0000000..1ae842d
+--- /dev/null
++++ b/.agents/skill-state/tooling-guidelines-pnpm.md
+@@ -0,0 +1,5 @@
++---
++applied: 1.0.0
++---
++
++<!-- Decisions of this repository about the skill tooling-guidelines-pnpm. If the skill is no longer installed, delete this file and the package files at the same relative path. -->
+diff --git a/.agents/skill-state/tooling-guidelines-typescript.md b/.agents/skill-state/tooling-guidelines-typescript.md
+new file mode 100644
+index 0000000..8b836a4
+--- /dev/null
++++ b/.agents/skill-state/tooling-guidelines-typescript.md
+@@ -0,0 +1,25 @@
++---
++applied: 1.0.0
++---
++
++<!-- Decisions of this repository about the skill tooling-guidelines-typescript. If the skill is no longer installed, delete this file and the package files at the same relative path. -->
++
++# TypeScript guideline decisions
++
++## `typescript-version`: adapted
++
++Keep TypeScript 7.1 under `@typescript/native` and TypeScript 6 under `typescript`.
++
++Why: the workspace shares the submodule's compiler aliases and retains the old compiler API for tooling.
++
++## `build-model`: adapted
++
++Compile the private libraries to `dist/`.
++
++Why: this works here and the command-line entry points run from that output.
++
++## `import-specifiers`: adapted
++
++Keep `#pkg/` instead of `#src/`.
++
++Why: renaming would touch over 80 files for no benefit.
+diff --git a/AGENTS.md b/AGENTS.md
+index 501fe0d..df31eef 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -26,7 +26,7 @@ Just run `pnpm lint` in the monorepo root to see coding style or naming conventi
+ - Use React hooks via the `React` namespace (e.g., `React.useState` instead of `useState`).
+ - Format with oxfmt; lint with oxlint (`--type-aware`). The Next.js app additionally enables oxlint's built-in `nextjs` plugin, which covers the `@next/eslint-plugin-next` rules natively.
+ - CSS is linted by stylelint via `@patricktree-homepage/config-stylelint`.
+-- `typescript` resolves to `@typescript/typescript6` and `@typescript/native` to TypeScript 7, both via the pnpm catalog in `pnpm-workspace.yaml`. Add them as `catalog:` entries, never as literal versions.
++- `typescript` resolves to `@typescript/typescript6` and `@typescript/native` to TypeScript 7.1, both via the pnpm catalog in `pnpm-workspace.yaml`. Add them as `catalog:` entries, never as literal versions.
+ - Only disable oxlint rules when there is truly no other viable option; prefer code or config fixes instead, and always state the reason in a comment.
+ 
+ ## Testing Guidelines
+@@ -41,4 +41,4 @@ The Husky pre-commit and pre-push hooks run `submodule-check` (from `.patricktre
+ 
+ ## Security & Configuration Tips
+ 
+-The Node.js version comes from `package.json#devEngines.runtime`; enable Corepack so `pnpm@12.11.2` is locked. Never commit `.env*`; keep secrets in `.env.local` or platform settings. When scripts generate artifacts (favicons, CSS modules, RSS), run them as defined in the package scripts so committed assets align with production expectations.
++The Node.js version comes from `package.json#devEngines.runtime`; use pnpm 12 with the exact version pinned in `package.json#devEngines.packageManager`. Never commit `.env*`; keep secrets in `.env.local` or platform settings. When scripts generate artifacts (favicons, CSS modules, RSS), run them as defined in the package scripts so committed assets align with production expectations.
+diff --git a/README.md b/README.md
+index 2ca688b..9f7c63d 100644
+--- a/README.md
++++ b/README.md
+@@ -10,17 +10,8 @@
+ 
+ ### Prerequisites
+ 
+-- **Node.js:** It is recommended to use [nvm](https://github.com/nvm-sh/nvm) and run `nvm use`, this will automatically switch to the Node.js version mentioned in the file [`.nvmrc`](./.nvmrc).  
+-  Alternatively you can install Node.js directly, please refer to `.nvmrc` of this project to determine the Node.js version to use.
+-- **pnpm:** This monorepo ("workspace") uses [`pnpm`](https://pnpm.io/) as package manager.  
+-  It is recommended to use `corepack` of Node.js, just run:
+-
+-  ```sh
+-  corepack enable
+-  ```
+-
+-  `pnpm` commands should now be available (and the `pnpm` version specified in `package.json#packageManager` will be automatically used).
+-
++- **pnpm:** Use [pnpm 12](https://pnpm.io/installation) for this workspace. The exact version is pinned in `package.json#devEngines.packageManager`.
++- **Node.js:** `pnpm install` downloads the Node.js version specified by `package.json#devEngines.runtime` and uses it for scripts.
+ - **Toolchain for native Node.js modules:** Run the installation instructions "A C/C++ compiler tool chain for your platform" of [microsoft/vscode/wiki/How-to-Contribute#prerequisites](https://github.com/microsoft/vscode/wiki/How-to-Contribute#prerequisites).
+ 
+ ### Code Organization
+diff --git a/apps/patricktree.me/next.config.js b/apps/patricktree.me/next.config.js
+index 4aeb514..fb1d4f0 100644
+--- a/apps/patricktree.me/next.config.js
++++ b/apps/patricktree.me/next.config.js
+@@ -9,6 +9,7 @@ import { createMdxOptions } from "@patricktree-homepage/mdx/mdx";
+ 
+ /** @type {import("next").NextConfig} */
+ let nextConfig = createNextConfig({
++  typescript: { tsconfigPath: "./tsconfig.build.json" },
+   outputFileTracingIncludes: {
+     "/": [
+       // Include MDX source files
+diff --git a/apps/patricktree.me/package.json b/apps/patricktree.me/package.json
+index b380084..e5f521f 100644
+--- a/apps/patricktree.me/package.json
++++ b/apps/patricktree.me/package.json
+@@ -27,8 +27,8 @@
+   "dependencies": {
+     "@fontsource-variable/rubik": "^5.3.0",
+     "@giscus/react": "^3.1.0",
+-    "@mdx-js/loader": "^3.1.1",
+-    "@mdx-js/react": "^3.1.1",
++    "@mdx-js/loader": "catalog:mdx",
++    "@mdx-js/react": "catalog:mdx",
+     "@next/mdx": "^16.4.0",
+     "@patricktree-homepage/mdx": "workspace:*",
+     "@patricktree-homepage/mdx-blog": "workspace:*",
+@@ -37,7 +37,7 @@
+     "@patricktree-stack/utils-ecma": "workspace:*",
+     "@pigment-css/react": "^0.0.31",
+     "@vercel/speed-insights": "^2.0.0",
+-    "acorn": "^8.19.0",
++    "acorn": "catalog:mdx",
+     "dayjs": "^1.11.23",
+     "next": "^16.4.0",
+     "react": "^19.3.0",
+@@ -50,10 +50,10 @@
+     "@babel/runtime": "^7.29.10",
+     "@opentelemetry/api": "^1.9.1",
+     "@patricktree-homepage/config-oxlint": "workspace:*",
++    "@patricktree-homepage/config-typescript": "workspace:*",
+     "@patricktree-stack/config-nextjs": "workspace:*",
+     "@patricktree-stack/config-oxlint": "workspace:*",
+     "@patricktree-stack/config-stylelint": "workspace:*",
+-    "@patricktree-stack/config-typescript": "workspace:*",
+     "@types/mdx": "^2.0.14",
+     "@types/node": "catalog:",
+     "@types/react": "^19.3.0",
+@@ -63,7 +63,7 @@
+     "oxfmt": "catalog:",
+     "oxlint": "catalog:",
+     "oxlint-tsgolint": "catalog:",
+-    "playwright": "^1.64.0",
++    "playwright": "catalog:playwright",
+     "stylelint": "catalog:",
+     "typescript": "catalog:"
+   }
+diff --git a/apps/patricktree.me/tsconfig.build.json b/apps/patricktree.me/tsconfig.build.json
+index 5ea2d61..b9ad483 100644
+--- a/apps/patricktree.me/tsconfig.build.json
++++ b/apps/patricktree.me/tsconfig.build.json
+@@ -1,12 +1,23 @@
+ {
+   "extends": [
+-    "@patricktree-stack/config-typescript/tsconfig.defaults.json",
+-    "@patricktree-stack/config-typescript/tsconfig.node24.json",
+-    "@patricktree-stack/config-typescript/tsconfig.next.json"
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.bundler.json",
++    "@patricktree-homepage/config-typescript/tsconfig.check-only.json"
+   ],
+   "compilerOptions": {
+-    /* Modules */
+-    "types": ["node", "@types/mdx"]
++    "types": ["node", "@types/mdx"],
++    "lib": ["ES2022", "DOM", "DOM.Iterable"],
++    "jsx": "react-jsx",
++    "plugins": [
++      {
++        "name": "next"
++      }
++    ],
++    "allowJs": true,
++    "resolveJsonModule": true,
++    "strict": true,
++    "esModuleInterop": true,
++    "isolatedModules": true
+   },
+   "include": [
+     "next-env.d.ts",
+diff --git a/apps/patricktree.me/tsconfig.json b/apps/patricktree.me/tsconfig.json
+index 066cff5..bbe4a23 100644
+--- a/apps/patricktree.me/tsconfig.json
++++ b/apps/patricktree.me/tsconfig.json
+@@ -3,6 +3,9 @@
+   "references": [
+     {
+       "path": "./tsconfig.build.json"
++    },
++    {
++      "path": "./tsconfig.scripts.json"
+     }
+   ]
+ }
+diff --git a/apps/patricktree.me/tsconfig.next.json b/apps/patricktree.me/tsconfig.next.json
+deleted file mode 100644
+index adeba1a..0000000
+--- a/apps/patricktree.me/tsconfig.next.json
++++ /dev/null
+@@ -1,7 +0,0 @@
+-{
+-  "extends": ["./tsconfig.build.json"],
+-  "compilerOptions": {
+-    "strict": false,
+-    "esModuleInterop": true
+-  }
+-}
+diff --git a/apps/patricktree.me/tsconfig.scripts.json b/apps/patricktree.me/tsconfig.scripts.json
+new file mode 100644
+index 0000000..0100d39
+--- /dev/null
++++ b/apps/patricktree.me/tsconfig.scripts.json
+@@ -0,0 +1,14 @@
++{
++  "extends": [
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.check-only.json"
++  ],
++  "compilerOptions": {
++    "types": ["node"],
++    "lib": ["ES2024"],
++    "allowJs": true
++  },
++  "include": ["oxlint.config.ts"],
++  "exclude": ["**/node_modules"]
++}
+diff --git a/knip.ts b/knip.ts
+index bd30467..e903491 100644
+--- a/knip.ts
++++ b/knip.ts
+@@ -12,11 +12,7 @@ const config: KnipConfig = {
+     ".": {
+       /* Zizmor is an external validation tool installed through uvx, not a Node dependency */
+       ignoreBinaries: ["uvx"],
+-      ignoreDependencies: [
+-        "husky",
+-        /* the TypeScript 7 binary is invoked by oxlint-tsgolint, not imported anywhere */
+-        "@typescript/native",
+-      ],
++      ignoreDependencies: ["husky"],
+     },
+     "apps/patricktree.me": {
+       entry: [
+diff --git a/package.json b/package.json
+index 307c8c8..afe4197 100644
+--- a/package.json
++++ b/package.json
+@@ -3,8 +3,9 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "build": "turbo run turbo:build",
++    "build": "pnpm run check:tooling && turbo run turbo:build",
+     "build:watch": "turbo watch turbo:build",
++    "check:tooling": "tsc --build ./tsconfig.json",
+     "clean": "pnpm run --parallel clean && pnpm exec del-cli \"**/node_modules\" \"**/.turbo\"",
+     "declutter": "knip",
+     "dev": "pnpm --parallel --filter=\"./packages/*\" run dev",
+@@ -16,14 +17,15 @@
+     "lint:fix": "turbo run turbo:lint:fix",
+     "postinstall": "sh ./postinstall.sh",
+     "test": "turbo run turbo:test",
+-    "validate": "turbo run turbo:build turbo:lint turbo:test && pnpm run declutter && pnpm run docs:check:mermaid",
++    "validate": "pnpm run check:tooling && turbo run turbo:build turbo:lint turbo:test && pnpm run declutter && pnpm run docs:check:mermaid",
+     "zizmor": "uvx zizmor@1.29.0 --gh-token \"$(gh auth token)\" ."
+   },
+   "devDependencies": {
++    "@patricktree-homepage/config-typescript": "workspace:*",
+     "@patricktree-stack/config-oxfmt": "workspace:*",
+-    "@patricktree-stack/config-typescript": "workspace:*",
+     "@patricktree-stack/mermaid-check": "workspace:*",
+     "@patricktree-stack/submodule-check": "workspace:*",
++    "@types/node": "catalog:",
+     "@typescript/native": "catalog:",
+     "del-cli": "^8.0.1",
+     "husky": "^9.1.7",
+@@ -35,14 +37,15 @@
+     "typescript": "catalog:"
+   },
+   "devEngines": {
++    "packageManager": {
++      "name": "pnpm",
++      "version": "12.11.2",
++      "onFail": "download"
++    },
+     "runtime": {
+       "name": "node",
+       "version": "^24.21.0",
+       "onFail": "download"
+     }
+-  },
+-  "engines": {
+-    "pnpm": "12.11.2"
+-  },
+-  "packageManager": "pnpm@12.11.2"
++  }
+ }
+diff --git a/packages/mdx-blog/package.json b/packages/mdx-blog/package.json
+index 0d8702a..8cd6a91 100644
+--- a/packages/mdx-blog/package.json
++++ b/packages/mdx-blog/package.json
+@@ -18,7 +18,7 @@
+     "build": "turbo run turbo:build",
+     "build:watch": "turbo watch turbo:build",
+     "clean": "del-cli --dot=true \"dist\" \"*.tsbuildinfo\"",
+-    "internal:compile": "tsc --build ./tsconfig.json",
++    "internal:compile": "pnpm run clean && tsc --build ./tsconfig.json",
+     "lint": "turbo run turbo:lint",
+     "lint:fix": "turbo run turbo:lint:fix",
+     "turbo:build": "pnpm run internal:compile",
+@@ -31,11 +31,12 @@
+     "@patricktree-stack/utils-ecma": "workspace:*",
+     "feed": "^6.0.0",
+     "gray-matter": "^4.0.3",
+-    "playwright": "^1.64.0",
++    "playwright": "catalog:playwright",
+     "tiny-invariant": "^1.3.3"
+   },
+   "devDependencies": {
+     "@patricktree-homepage/config-oxlint": "workspace:*",
++    "@patricktree-homepage/config-typescript": "workspace:*",
+     "@types/node": "catalog:",
+     "@typescript/native": "catalog:",
+     "oxlint": "catalog:",
+diff --git a/packages/mdx-blog/tsconfig.build.json b/packages/mdx-blog/tsconfig.build.json
+index e77cf6f..20456a3 100644
+--- a/packages/mdx-blog/tsconfig.build.json
++++ b/packages/mdx-blog/tsconfig.build.json
+@@ -1,17 +1,13 @@
+ {
+   "extends": [
+-    "@patricktree-stack/config-typescript/tsconfig.defaults.json",
+-    "@patricktree-stack/config-typescript/tsconfig.node24.json",
+-    "@patricktree-stack/config-typescript/tsconfig.typescript-execution-via-type-stripping.json",
+-    "@patricktree-stack/config-typescript/tsconfig.emit-js-and-declarations.json"
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.shared-browser.json",
++    "@patricktree-homepage/config-typescript/tsconfig.emit-js.json"
+   ],
+   "compilerOptions": {
+-    /* Modules */
+-    "rewriteRelativeImportExtensions": true,
+-    "rootDir": "./src",
+-
+-    /* Emit */
+-    "outDir": "./dist"
++    "types": ["node"],
++    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+   },
+-  "include": ["src/**/*"]
++  "include": ["src/**/*"],
++  "exclude": ["**/node_modules"]
+ }
+diff --git a/packages/mdx-blog/tsconfig.json b/packages/mdx-blog/tsconfig.json
+index 066cff5..bbe4a23 100644
+--- a/packages/mdx-blog/tsconfig.json
++++ b/packages/mdx-blog/tsconfig.json
+@@ -3,6 +3,9 @@
+   "references": [
+     {
+       "path": "./tsconfig.build.json"
++    },
++    {
++      "path": "./tsconfig.scripts.json"
+     }
+   ]
+ }
+diff --git a/packages/mdx-blog/tsconfig.scripts.json b/packages/mdx-blog/tsconfig.scripts.json
+new file mode 100644
+index 0000000..0100d39
+--- /dev/null
++++ b/packages/mdx-blog/tsconfig.scripts.json
+@@ -0,0 +1,14 @@
++{
++  "extends": [
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.check-only.json"
++  ],
++  "compilerOptions": {
++    "types": ["node"],
++    "lib": ["ES2024"],
++    "allowJs": true
++  },
++  "include": ["oxlint.config.ts"],
++  "exclude": ["**/node_modules"]
++}
+diff --git a/packages/mdx/package.json b/packages/mdx/package.json
+index da9d4a2..23d5d72 100644
+--- a/packages/mdx/package.json
++++ b/packages/mdx/package.json
+@@ -13,7 +13,7 @@
+     "build": "turbo run turbo:build",
+     "build:watch": "turbo watch turbo:build",
+     "clean": "del-cli --dot=true \"dist\" \"*.tsbuildinfo\"",
+-    "internal:compile": "tsc --build ./tsconfig.json",
++    "internal:compile": "pnpm run clean && tsc --build ./tsconfig.json",
+     "lint": "turbo run turbo:lint",
+     "lint:fix": "turbo run turbo:lint:fix",
+     "turbo:build": "pnpm run internal:compile",
+@@ -21,11 +21,11 @@
+     "turbo:lint:fix": "pnpm run turbo:lint --fix"
+   },
+   "dependencies": {
+-    "@mdx-js/mdx": "^3.1.1",
++    "@mdx-js/mdx": "catalog:mdx",
+     "@patricktree-stack/utils-ecma": "workspace:*",
+     "@types/hast": "^3.0.5",
+     "@types/mdast": "^4.0.4",
+-    "acorn": "^8.19.0",
++    "acorn": "catalog:mdx",
+     "refractor": "^5.0.0",
+     "rehype-prism-plus": "^2.0.2",
+     "remark-frontmatter": "^5.0.0",
+@@ -37,6 +37,7 @@
+   },
+   "devDependencies": {
+     "@patricktree-homepage/config-oxlint": "workspace:*",
++    "@patricktree-homepage/config-typescript": "workspace:*",
+     "@types/node": "catalog:",
+     "@typescript/native": "catalog:",
+     "oxlint": "catalog:",
+diff --git a/packages/mdx/tsconfig.build.json b/packages/mdx/tsconfig.build.json
+index e77cf6f..da27645 100644
+--- a/packages/mdx/tsconfig.build.json
++++ b/packages/mdx/tsconfig.build.json
+@@ -1,17 +1,13 @@
+ {
+   "extends": [
+-    "@patricktree-stack/config-typescript/tsconfig.defaults.json",
+-    "@patricktree-stack/config-typescript/tsconfig.node24.json",
+-    "@patricktree-stack/config-typescript/tsconfig.typescript-execution-via-type-stripping.json",
+-    "@patricktree-stack/config-typescript/tsconfig.emit-js-and-declarations.json"
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.emit-js.json"
+   ],
+   "compilerOptions": {
+-    /* Modules */
+-    "rewriteRelativeImportExtensions": true,
+-    "rootDir": "./src",
+-
+-    /* Emit */
+-    "outDir": "./dist"
++    "types": ["node"],
++    "lib": ["ES2024"]
+   },
+-  "include": ["src/**/*"]
++  "include": ["src/**/*"],
++  "exclude": ["**/node_modules"]
+ }
+diff --git a/packages/mdx/tsconfig.json b/packages/mdx/tsconfig.json
+index 066cff5..bbe4a23 100644
+--- a/packages/mdx/tsconfig.json
++++ b/packages/mdx/tsconfig.json
+@@ -3,6 +3,9 @@
+   "references": [
+     {
+       "path": "./tsconfig.build.json"
++    },
++    {
++      "path": "./tsconfig.scripts.json"
+     }
+   ]
+ }
+diff --git a/packages/mdx/tsconfig.scripts.json b/packages/mdx/tsconfig.scripts.json
+new file mode 100644
+index 0000000..0100d39
+--- /dev/null
++++ b/packages/mdx/tsconfig.scripts.json
+@@ -0,0 +1,14 @@
++{
++  "extends": [
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.check-only.json"
++  ],
++  "compilerOptions": {
++    "types": ["node"],
++    "lib": ["ES2024"],
++    "allowJs": true
++  },
++  "include": ["oxlint.config.ts"],
++  "exclude": ["**/node_modules"]
++}
+diff --git a/packages/ui-utils/package.json b/packages/ui-utils/package.json
+index 368d8cd..aa35312 100644
+--- a/packages/ui-utils/package.json
++++ b/packages/ui-utils/package.json
+@@ -13,7 +13,7 @@
+     "build": "turbo run turbo:build",
+     "build:watch": "turbo watch turbo:build",
+     "clean": "del-cli --dot=true \"dist\" \"*.tsbuildinfo\"",
+-    "internal:compile": "tsc --build ./tsconfig.json",
++    "internal:compile": "pnpm run clean && tsc --build ./tsconfig.json",
+     "lint": "turbo run turbo:lint",
+     "lint:fix": "turbo run turbo:lint:fix",
+     "turbo:build": "pnpm run internal:compile",
+@@ -25,6 +25,8 @@
+   },
+   "devDependencies": {
+     "@patricktree-homepage/config-oxlint": "workspace:*",
++    "@patricktree-homepage/config-typescript": "workspace:*",
++    "@types/node": "catalog:",
+     "@typescript/native": "catalog:",
+     "oxlint": "catalog:",
+     "oxlint-tsgolint": "catalog:",
+diff --git a/packages/ui-utils/tsconfig.build.json b/packages/ui-utils/tsconfig.build.json
+index 6c1c5ff..b440c2b 100644
+--- a/packages/ui-utils/tsconfig.build.json
++++ b/packages/ui-utils/tsconfig.build.json
+@@ -1,18 +1,13 @@
+ {
+   "extends": [
+-    "@patricktree-stack/config-typescript/tsconfig.defaults.json",
+-    "@patricktree-stack/config-typescript/tsconfig.typescript-execution-via-type-stripping.json",
+-    "@patricktree-stack/config-typescript/tsconfig.emit-js-and-declarations.json"
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.shared-browser.json",
++    "@patricktree-homepage/config-typescript/tsconfig.emit-js.json"
+   ],
+   "compilerOptions": {
+-    /* Modules */
+-    "rewriteRelativeImportExtensions": true,
+-    "lib": ["dom", "dom.iterable", "es2019"],
+-    "target": "ES2019",
+-    "rootDir": "./src",
+-
+-    /* Emit */
+-    "outDir": "./dist"
++    "types": [],
++    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+   },
+-  "include": ["src/**/*"]
++  "include": ["src/**/*"],
++  "exclude": ["**/node_modules"]
+ }
+diff --git a/packages/ui-utils/tsconfig.json b/packages/ui-utils/tsconfig.json
+index 066cff5..bbe4a23 100644
+--- a/packages/ui-utils/tsconfig.json
++++ b/packages/ui-utils/tsconfig.json
+@@ -3,6 +3,9 @@
+   "references": [
+     {
+       "path": "./tsconfig.build.json"
++    },
++    {
++      "path": "./tsconfig.scripts.json"
+     }
+   ]
+ }
+diff --git a/packages/ui-utils/tsconfig.scripts.json b/packages/ui-utils/tsconfig.scripts.json
+new file mode 100644
+index 0000000..0100d39
+--- /dev/null
++++ b/packages/ui-utils/tsconfig.scripts.json
+@@ -0,0 +1,14 @@
++{
++  "extends": [
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.check-only.json"
++  ],
++  "compilerOptions": {
++    "types": ["node"],
++    "lib": ["ES2024"],
++    "allowJs": true
++  },
++  "include": ["oxlint.config.ts"],
++  "exclude": ["**/node_modules"]
++}
+diff --git a/platform/config-typescript/package.json b/platform/config-typescript/package.json
+new file mode 100644
+index 0000000..d8e98dd
+--- /dev/null
++++ b/platform/config-typescript/package.json
+@@ -0,0 +1,4 @@
++{
++  "name": "@patricktree-homepage/config-typescript",
++  "private": true
++}
+diff --git a/platform/config-typescript/tsconfig.base.json b/platform/config-typescript/tsconfig.base.json
+new file mode 100644
+index 0000000..dc40960
+--- /dev/null
++++ b/platform/config-typescript/tsconfig.base.json
+@@ -0,0 +1,13 @@
++{
++  "compilerOptions": {
++    "allowUnreachableCode": false,
++    "exactOptionalPropertyTypes": true,
++    "noFallthroughCasesInSwitch": true,
++    "noImplicitOverride": true,
++    "noPropertyAccessFromIndexSignature": true,
++    "noUncheckedIndexedAccess": true,
++    "erasableSyntaxOnly": true,
++    "verbatimModuleSyntax": true,
++    "skipLibCheck": true
++  }
++}
+diff --git a/platform/config-typescript/tsconfig.bundler.json b/platform/config-typescript/tsconfig.bundler.json
+new file mode 100644
+index 0000000..106c644
+--- /dev/null
++++ b/platform/config-typescript/tsconfig.bundler.json
+@@ -0,0 +1,6 @@
++{
++  "compilerOptions": {
++    "module": "Preserve",
++    "target": "ES2022"
++  }
++}
+diff --git a/platform/config-typescript/tsconfig.check-only.json b/platform/config-typescript/tsconfig.check-only.json
+new file mode 100644
+index 0000000..fcf3b8c
+--- /dev/null
++++ b/platform/config-typescript/tsconfig.check-only.json
+@@ -0,0 +1,7 @@
++{
++  "compilerOptions": {
++    "noEmit": true,
++    "incremental": true,
++    "allowImportingTsExtensions": true
++  }
++}
+diff --git a/platform/config-typescript/tsconfig.emit-js.json b/platform/config-typescript/tsconfig.emit-js.json
+new file mode 100644
+index 0000000..7c026a6
+--- /dev/null
++++ b/platform/config-typescript/tsconfig.emit-js.json
+@@ -0,0 +1,10 @@
++{
++  "compilerOptions": {
++    "composite": true,
++    "declarationMap": true,
++    "sourceMap": true,
++    "rootDir": "${configDir}/src",
++    "outDir": "${configDir}/dist",
++    "tsBuildInfoFile": "${configDir}/dist/.tsbuildinfo"
++  }
++}
+diff --git a/platform/config-typescript/tsconfig.node.json b/platform/config-typescript/tsconfig.node.json
+new file mode 100644
+index 0000000..2480f30
+--- /dev/null
++++ b/platform/config-typescript/tsconfig.node.json
+@@ -0,0 +1,6 @@
++{
++  "compilerOptions": {
++    "module": "Node20",
++    "target": "ES2024"
++  }
++}
+diff --git a/platform/config-typescript/tsconfig.shared-browser.json b/platform/config-typescript/tsconfig.shared-browser.json
+new file mode 100644
+index 0000000..73328f4
+--- /dev/null
++++ b/platform/config-typescript/tsconfig.shared-browser.json
+@@ -0,0 +1,6 @@
++{
++  "compilerOptions": {
++    "module": "Node20",
++    "target": "ES2022"
++  }
++}
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+index 82b0bcb..d39484d 100644
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -20,14 +20,14 @@ packages:
+   - .patricktree-stack/tooling/submodule-check
+ 
+ allowBuilds:
+-  "@vercel/speed-insights": true
+-  sharp: true
+-  unrs-resolver: true
++  "@vercel/speed-insights": false
++  sharp: false
++  unrs-resolver: false
+ 
+ catalog:
+   "@pigment-css/nextjs-plugin": ^0.0.31
+   "@types/node": ^24.19.2
+-  "@typescript/native": "npm:typescript@^7.0.2"
++  "@typescript/native": "npm:typescript@^7.1.0"
+   oxfmt: ^0.72.0
+   # oxlint >=1.75 requires the renumbered oxlint-tsgolint 7.x line (it tracks the TypeScript version)
+   oxlint: ^1.87.0
+@@ -42,6 +42,19 @@ catalog:
+   vite: ^8.3.4
+   vitest: ^5.0.3
+ 
++catalogs:
++  mdx:
++    "@mdx-js/loader": ^3.1.1
++    "@mdx-js/react": ^3.1.1
++    "@mdx-js/mdx": ^3.1.1
++    acorn: ^8.19.0
++  playwright:
++    "@playwright/test": ^1.64.0
++    playwright: ^1.64.0
++
++trustPolicy: no-downgrade
++trustPolicyIgnoreAfter: 43200 # 30 days, in minutes
++
+ packageExtensions:
+   eslint-plugin-react-you-might-not-need-an-effect@1.0.2:
+     # "eslint-plugin-react-you-might-not-need-an-effect" defines eslint as peer dependency, but that is not required when used by oxlint --> make it optional
+@@ -55,7 +68,7 @@ resolvePeersFromWorkspaceRoot: false
+ strictPeerDependencies: true
+ dedupePeerDependents: false
+ 
+-# enforce specific Node.js and pnpm version (https://pnpm.io/npmrc#engine-strict)
++# enforce dependency engines (https://pnpm.io/npmrc#engine-strict)
+ engineStrict: true
+ 
+ # disable update notifier (https://pnpm.io/npmrc#update-notifier)
+diff --git a/test/e2e-test/package.json b/test/e2e-test/package.json
+index 703bacb..43e1431 100644
+--- a/test/e2e-test/package.json
++++ b/test/e2e-test/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "imports": {
+-    "#pkg/*": "./dist/*"
++    "#pkg/*": "./src/*"
+   },
+   "scripts": {
+     "build": "turbo run turbo:build",
+@@ -22,7 +22,8 @@
+   },
+   "devDependencies": {
+     "@patricktree-homepage/config-oxlint": "workspace:*",
+-    "@playwright/test": "^1.64.0",
++    "@patricktree-homepage/config-typescript": "workspace:*",
++    "@playwright/test": "catalog:playwright",
+     "@types/node": "catalog:",
+     "@typescript/native": "catalog:",
+     "oxlint": "catalog:",
+diff --git a/test/e2e-test/tsconfig.build.json b/test/e2e-test/tsconfig.build.json
+index efd62f3..dcc6caa 100644
+--- a/test/e2e-test/tsconfig.build.json
++++ b/test/e2e-test/tsconfig.build.json
+@@ -1,16 +1,13 @@
+ {
+   "extends": [
+-    "@patricktree-stack/config-typescript/tsconfig.defaults.json",
+-    "@patricktree-stack/config-typescript/tsconfig.node24.json",
+-    "@patricktree-stack/config-typescript/tsconfig.typescript-execution-via-type-stripping.json",
+-    "@patricktree-stack/config-typescript/tsconfig.composite-emit-declaration-only.json"
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.check-only.json"
+   ],
+   "compilerOptions": {
+-    /* Modules */
+-    "rootDir": "./src",
+-
+-    /* Emit */
+-    "outDir": "./dist"
++    "types": ["node"],
++    "lib": ["ES2024", "DOM", "DOM.Iterable"]
+   },
+-  "include": ["src/**/*"]
++  "include": ["src/**/*"],
++  "exclude": ["**/node_modules"]
+ }
+diff --git a/test/e2e-test/tsconfig.json b/test/e2e-test/tsconfig.json
+index 066cff5..bbe4a23 100644
+--- a/test/e2e-test/tsconfig.json
++++ b/test/e2e-test/tsconfig.json
+@@ -3,6 +3,9 @@
+   "references": [
+     {
+       "path": "./tsconfig.build.json"
++    },
++    {
++      "path": "./tsconfig.scripts.json"
+     }
+   ]
+ }
+diff --git a/test/e2e-test/tsconfig.scripts.json b/test/e2e-test/tsconfig.scripts.json
+new file mode 100644
+index 0000000..0100d39
+--- /dev/null
++++ b/test/e2e-test/tsconfig.scripts.json
+@@ -0,0 +1,14 @@
++{
++  "extends": [
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.check-only.json"
++  ],
++  "compilerOptions": {
++    "types": ["node"],
++    "lib": ["ES2024"],
++    "allowJs": true
++  },
++  "include": ["oxlint.config.ts"],
++  "exclude": ["**/node_modules"]
++}
+diff --git a/tsconfig.json b/tsconfig.json
+new file mode 100644
+index 0000000..362f045
+--- /dev/null
++++ b/tsconfig.json
+@@ -0,0 +1,8 @@
++{
++  "files": [],
++  "references": [
++    {
++      "path": "./tsconfig.scripts.json"
++    }
++  ]
++}
+diff --git a/tsconfig.scripts.json b/tsconfig.scripts.json
+new file mode 100644
+index 0000000..c7ba1ae
+--- /dev/null
++++ b/tsconfig.scripts.json
+@@ -0,0 +1,14 @@
++{
++  "extends": [
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.check-only.json"
++  ],
++  "compilerOptions": {
++    "types": ["node"],
++    "lib": ["ES2024"],
++    "allowJs": true
++  },
++  "include": ["*.ts"],
++  "exclude": ["**/node_modules"]
++}
+diff --git a/turbo.jsonc b/turbo.jsonc
+index 3dcf034..e5a97ff 100644
+--- a/turbo.jsonc
++++ b/turbo.jsonc
+@@ -3,6 +3,7 @@
+   "noUpdateNotifier": true,
+   "agentGuidance": false,
+   "concurrency": "100%",
++  "globalDependencies": ["platform/config-typescript/tsconfig.*.json"],
+   "globalEnv": ["DEPLOYMENT_ORIGIN", "ENABLE_EXPERIMENTAL_COREPACK"],
+   "futureFlags": {
+     "watchUsingTaskInputs": true,

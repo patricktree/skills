@@ -1,0 +1,80 @@
+diff --git a/.agents/skill-state/tooling-guidelines-pnpm.md b/.agents/skill-state/tooling-guidelines-pnpm.md
+index f8c82d4..40e12d4 100644
+--- a/.agents/skill-state/tooling-guidelines-pnpm.md
++++ b/.agents/skill-state/tooling-guidelines-pnpm.md
+@@ -1,15 +1,13 @@
+ ---
+-applied: 1.0.0
++applied: 2.0.0
+ ---
+ 
+ <!-- Decisions of this repository about the skill tooling-guidelines-pnpm. If the skill is no longer installed, delete this file and the package files at the same relative path. -->
+ 
+-## `catalogs`: adapted
++# pnpm guideline decisions
++
++## `version-catalogs`: adapted
+ 
+ Keep the default catalog next to the named ones.
+ 
+ Why: the submodule's packages refer to it as `catalog:`.
+-
+-## `update-notifier`: skipped
+-
+-Why: the notice is how we learn about new pnpm versions.
+diff --git a/.agents/skill-state/tooling-guidelines-typescript.md b/.agents/skill-state/tooling-guidelines-typescript.md
+index 503b5ff..e903c25 100644
+--- a/.agents/skill-state/tooling-guidelines-typescript.md
++++ b/.agents/skill-state/tooling-guidelines-typescript.md
+@@ -1,5 +1,5 @@
+ ---
+-applied: 1.0.0
++applied: 2.0.0
+ ---
+ 
+ <!-- Decisions of this repository about the skill tooling-guidelines-typescript. If the skill is no longer installed, delete this file and the package files at the same relative path. -->
+@@ -24,9 +24,10 @@ Keep `#pkg/` instead of `#src/`.
+ 
+ Why: renaming would touch over 80 files for no benefit.
+ 
+-## `strict-type-checking`: adapted
++## `language-target`: adapted
+ 
+-Leave `noPropertyAccessFromIndexSignature` off. The other five options stay on.
++Keep `target` and the ECMAScript part of `lib` at `ES2022` for the app and shared browser code instead of `ES2023`.
+ 
+-Why: `x.key` is accepted for index signatures, so the option cannot conflict with an autofix of the lint rule `dot-notation`. `noUncheckedIndexedAccess` already catches the risky cases.
+-Upstream: <https://github.com/patricktree/skills/issues/900>
++Why: 4 % of visitors still use Safari 16.
++
++Recheck: when the homepage no longer supports Safari 16.
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+index 6fd37d2..212187a 100644
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -53,7 +53,8 @@ catalogs:
+     playwright: ^1.64.0
+ 
+ trustPolicy: no-downgrade
+-trustPolicyIgnoreAfter: 43200 # 30 days, in minutes
++trustPolicyIgnoreAfter: 129600 # 90 days, in minutes
++minimumReleaseAge: 4320 # 3 days, in minutes
+ 
+ packageExtensions:
+   eslint-plugin-react-you-might-not-need-an-effect@1.0.2:
+diff --git a/qa/tooling.test.mjs b/qa/tooling.test.mjs
+index c786a6d..ec5c101 100644
+--- a/qa/tooling.test.mjs
++++ b/qa/tooling.test.mjs
+@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
+ import fs from "node:fs";
+ import test from "node:test";
+ 
+-test("the trust policy ignores versions older than 30 days, as the tooling guidelines say", () => {
++test("the trust policy ignores versions older than 90 days, as the tooling guidelines say", () => {
+   const workspace = fs.readFileSync("pnpm-workspace.yaml", "utf8");
+-  assert.match(workspace, /^trustPolicyIgnoreAfter: 43200\b/m);
++  assert.match(workspace, /^trustPolicyIgnoreAfter: 129600\b/m);
+ });
+ 
+ test("browser code stays on ES2022, because 4 % of our visitors still use Safari 16", () => {

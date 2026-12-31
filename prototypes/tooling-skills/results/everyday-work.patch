@@ -1,0 +1,54 @@
+diff --git a/.agents/skill-state/tooling-guidelines-typescript.md b/.agents/skill-state/tooling-guidelines-typescript.md
+index 8b836a4..510d3e0 100644
+--- a/.agents/skill-state/tooling-guidelines-typescript.md
++++ b/.agents/skill-state/tooling-guidelines-typescript.md
+@@ -23,3 +23,11 @@ Why: this works here and the command-line entry points run from that output.
+ Keep `#pkg/` instead of `#src/`.
+ 
+ Why: renaming would touch over 80 files for no benefit.
++
++## `strict-type-checking`: adapted
++
++Disable `noPropertyAccessFromIndexSignature` across the workspace and keep `noUncheckedIndexedAccess` enabled.
++
++Why: the `dot-notation` autofix converts bracket access to dot access even for index signatures, which the compiler would reject. Reads of undeclared keys still account for `undefined`.
++
++Upstream: declined
+diff --git a/packages/ui-utils/.agents/skill-state/tooling-guidelines-typescript.md b/packages/ui-utils/.agents/skill-state/tooling-guidelines-typescript.md
+new file mode 100644
+index 0000000..d11d46a
+--- /dev/null
++++ b/packages/ui-utils/.agents/skill-state/tooling-guidelines-typescript.md
+@@ -0,0 +1,7 @@
++# TypeScript guideline decisions
++
++## `language-target`: adapted
++
++Target ES2019 for the browser build only.
++
++Why: a kiosk browser that displays the homepage cannot parse newer JavaScript syntax.
+diff --git a/packages/ui-utils/tsconfig.build.json b/packages/ui-utils/tsconfig.build.json
+index b440c2b..fa89914 100644
+--- a/packages/ui-utils/tsconfig.build.json
++++ b/packages/ui-utils/tsconfig.build.json
+@@ -5,6 +5,7 @@
+     "@patricktree-homepage/config-typescript/tsconfig.emit-js.json"
+   ],
+   "compilerOptions": {
++    "target": "ES2019",
+     "types": [],
+     "lib": ["ES2022", "DOM", "DOM.Iterable"]
+   },
+diff --git a/platform/config-typescript/tsconfig.base.json b/platform/config-typescript/tsconfig.base.json
+index dc40960..a143b74 100644
+--- a/platform/config-typescript/tsconfig.base.json
++++ b/platform/config-typescript/tsconfig.base.json
+@@ -4,7 +4,7 @@
+     "exactOptionalPropertyTypes": true,
+     "noFallthroughCasesInSwitch": true,
+     "noImplicitOverride": true,
+-    "noPropertyAccessFromIndexSignature": true,
++    "noPropertyAccessFromIndexSignature": false,
+     "noUncheckedIndexedAccess": true,
+     "erasableSyntaxOnly": true,
+     "verbatimModuleSyntax": true,

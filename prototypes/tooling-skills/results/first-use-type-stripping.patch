@@ -1,0 +1,2152 @@
+diff --git a/.agents/skill-state/tooling-guidelines-pnpm.md b/.agents/skill-state/tooling-guidelines-pnpm.md
+new file mode 100644
+index 0000000..fa830de
+--- /dev/null
++++ b/.agents/skill-state/tooling-guidelines-pnpm.md
+@@ -0,0 +1,11 @@
++---
++applied: 1.0.0
++---
++
++<!-- Decisions of this repository about the skill tooling-guidelines-pnpm. If the skill is no longer installed, delete this file and the package files at the same relative path. -->
++
++## `catalogs`: adapted
++
++Only the Playwright packages have a named catalog. The other shared versions stay in the default catalog.
++Why: the packages in the submodule `.patricktree-stack` refer to them as `catalog:`, and the submodule is not edited from here.
++Recheck: outdated once the submodule uses named catalogs.
+diff --git a/.agents/skill-state/tooling-guidelines-typescript.md b/.agents/skill-state/tooling-guidelines-typescript.md
+new file mode 100644
+index 0000000..94726ba
+--- /dev/null
++++ b/.agents/skill-state/tooling-guidelines-typescript.md
+@@ -0,0 +1,16 @@
++---
++applied: 1.0.0
++---
++
++<!-- Decisions of this repository about the skill tooling-guidelines-typescript. If the skill is no longer installed, delete this file and the package files at the same relative path. -->
++
++## `project-references`: adapted
++
++Tool configuration files (`knip.ts`, `oxfmt.config.ts`, `oxlint.config.ts`, `next.config.js`) belong to no tsconfig, and there is no `tsconfig.scripts.json` for them.
++Why: it would add about six configs for very small files, and `next.config.js` fails the check because two copies of the Next.js types are installed.
++Recheck: outdated once one of these files contains real logic, or a package gets its own scripts.
++
++## `shared-presets`: answered
++
++The packages in the submodule `.patricktree-stack` keep the submodule's own presets. All other packages use `platform/config-typescript`.
++Why: the submodule is shared with other repositories and is not edited from here.
+diff --git a/.vscode/settings.json b/.vscode/settings.json
+index 7a76b66..02523dd 100644
+--- a/.vscode/settings.json
++++ b/.vscode/settings.json
+@@ -2,7 +2,6 @@
+   "editor.rulers": [100],
+   "git.inputValidationLength": 100,
+   "git.inputValidationSubjectLength": null,
+-  "typescript.tsdk": "./node_modules/typescript/lib",
+   "search.exclude": {
+     "**/dist": true
+   },
+diff --git a/AGENTS.md b/AGENTS.md
+index 501fe0d..a118c22 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -2,7 +2,7 @@
+ 
+ ## Project Structure & Module Organization
+ 
+-This monorepo is rooted around `pnpm` and contains the `apps/patricktree.me` Next.js app. Shared UI, MDX, and utility code sits under `packages/*`, and repo-local configuration (the oxlint layer every workspace project extends) lives in `platform/*`. `.patricktree-stack/` is a git submodule holding the shared baseline used by patricktree web-app repositories - do not edit it from here, change it in its own repository. End-to-end automation runs from `test/e2e-test`, keeping Playwright specs and snapshots separate from runtime bundles.
++This monorepo is rooted around `pnpm` and contains the `apps/patricktree.me` Next.js app. Shared UI, MDX, and utility code sits under `packages/*`, and repo-local configuration (the oxlint layer and the tsconfig presets every workspace project extends) lives in `platform/*`. `.patricktree-stack/` is a git submodule holding the shared baseline used by patricktree web-app repositories - do not edit it from here, change it in its own repository. End-to-end automation runs from `test/e2e-test`, keeping Playwright specs and snapshots separate from runtime bundles.
+ 
+ ## Build, Test, and Development Commands
+ 
+@@ -26,7 +26,8 @@ Just run `pnpm lint` in the monorepo root to see coding style or naming conventi
+ - Use React hooks via the `React` namespace (e.g., `React.useState` instead of `useState`).
+ - Format with oxfmt; lint with oxlint (`--type-aware`). The Next.js app additionally enables oxlint's built-in `nextjs` plugin, which covers the `@next/eslint-plugin-next` rules natively.
+ - CSS is linted by stylelint via `@patricktree-homepage/config-stylelint`.
+-- `typescript` resolves to `@typescript/typescript6` and `@typescript/native` to TypeScript 7, both via the pnpm catalog in `pnpm-workspace.yaml`. Add them as `catalog:` entries, never as literal versions.
++- `typescript` resolves to TypeScript 7 via the pnpm catalog in `pnpm-workspace.yaml`. Add it as a `catalog:` entry, never as a literal version. The `@typescript/native` catalog entry exists only for the packages in `.patricktree-stack`.
++- Packages under `packages/*` run from their TypeScript source through type stripping; `types/dist/` holds only their generated declarations. Import own files as `#src/….ts` (or `.tsx`).
+ - Only disable oxlint rules when there is truly no other viable option; prefer code or config fixes instead, and always state the reason in a comment.
+ 
+ ## Testing Guidelines
+@@ -41,4 +42,4 @@ The Husky pre-commit and pre-push hooks run `submodule-check` (from `.patricktre
+ 
+ ## Security & Configuration Tips
+ 
+-The Node.js version comes from `package.json#devEngines.runtime`; enable Corepack so `pnpm@12.11.2` is locked. Never commit `.env*`; keep secrets in `.env.local` or platform settings. When scripts generate artifacts (favicons, CSS modules, RSS), run them as defined in the package scripts so committed assets align with production expectations.
++The Node.js and pnpm versions come from `package.json#devEngines`; use pnpm only, npm and npx are blocked. Never commit `.env*`; keep secrets in `.env.local` or platform settings. When scripts generate artifacts (favicons, CSS modules, RSS), run them as defined in the package scripts so committed assets align with production expectations.
+diff --git a/README.md b/README.md
+index 2ca688b..1b24f12 100644
+--- a/README.md
++++ b/README.md
+@@ -10,17 +10,8 @@
+ 
+ ### Prerequisites
+ 
+-- **Node.js:** It is recommended to use [nvm](https://github.com/nvm-sh/nvm) and run `nvm use`, this will automatically switch to the Node.js version mentioned in the file [`.nvmrc`](./.nvmrc).  
+-  Alternatively you can install Node.js directly, please refer to `.nvmrc` of this project to determine the Node.js version to use.
+-- **pnpm:** This monorepo ("workspace") uses [`pnpm`](https://pnpm.io/) as package manager.  
+-  It is recommended to use `corepack` of Node.js, just run:
+-
+-  ```sh
+-  corepack enable
+-  ```
+-
+-  `pnpm` commands should now be available (and the `pnpm` version specified in `package.json#packageManager` will be automatically used).
+-
++- **pnpm:** This monorepo ("workspace") uses [`pnpm`](https://pnpm.io/) as package manager; `npm` and `npx` are blocked. [Install pnpm](https://pnpm.io/installation), it then switches to the version specified in `package.json#devEngines.packageManager` automatically.
++- **Node.js:** `pnpm install` downloads the version specified in `package.json#devEngines.runtime`, and pnpm runs all scripts with it.
+ - **Toolchain for native Node.js modules:** Run the installation instructions "A C/C++ compiler tool chain for your platform" of [microsoft/vscode/wiki/How-to-Contribute#prerequisites](https://github.com/microsoft/vscode/wiki/How-to-Contribute#prerequisites).
+ 
+ ### Code Organization
+diff --git a/apps/patricktree.me/next.config.js b/apps/patricktree.me/next.config.js
+index 4aeb514..ea178fa 100644
+--- a/apps/patricktree.me/next.config.js
++++ b/apps/patricktree.me/next.config.js
+@@ -9,6 +9,10 @@ import { createMdxOptions } from "@patricktree-homepage/mdx/mdx";
+ 
+ /** @type {import("next").NextConfig} */
+ let nextConfig = createNextConfig({
++  typescript: {
++    tsconfigPath: "./tsconfig.build.json",
++  },
++
+   outputFileTracingIncludes: {
+     "/": [
+       // Include MDX source files
+diff --git a/apps/patricktree.me/package.json b/apps/patricktree.me/package.json
+index b380084..15259ab 100644
+--- a/apps/patricktree.me/package.json
++++ b/apps/patricktree.me/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "imports": {
+-    "#pkg/*": "./src/*"
++    "#src/*": "./src/*"
+   },
+   "scripts": {
+     "build": "turbo run turbo:build",
+@@ -50,20 +50,19 @@
+     "@babel/runtime": "^7.29.10",
+     "@opentelemetry/api": "^1.9.1",
+     "@patricktree-homepage/config-oxlint": "workspace:*",
++    "@patricktree-homepage/config-typescript": "workspace:*",
+     "@patricktree-stack/config-nextjs": "workspace:*",
+     "@patricktree-stack/config-oxlint": "workspace:*",
+     "@patricktree-stack/config-stylelint": "workspace:*",
+-    "@patricktree-stack/config-typescript": "workspace:*",
+     "@types/mdx": "^2.0.14",
+     "@types/node": "catalog:",
+     "@types/react": "^19.3.0",
+-    "@typescript/native": "catalog:",
+     "@vercel/analytics": "^2.0.1",
+     "next-sitemap": "^4.2.3",
+     "oxfmt": "catalog:",
+     "oxlint": "catalog:",
+     "oxlint-tsgolint": "catalog:",
+-    "playwright": "^1.64.0",
++    "playwright": "catalog:playwright",
+     "stylelint": "catalog:",
+     "typescript": "catalog:"
+   }
+diff --git a/apps/patricktree.me/src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/mdx-content-client-component.tsx b/apps/patricktree.me/src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/mdx-content-client-component.tsx
+index ad73d17..e513eda 100644
+--- a/apps/patricktree.me/src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/mdx-content-client-component.tsx
++++ b/apps/patricktree.me/src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/mdx-content-client-component.tsx
+@@ -2,10 +2,10 @@
+ 
+ import { styled } from "@pigment-css/react";
+ 
+-import Image01PNG from "#pkg/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/consistent-visual-assertions-via-playwright-server-in-docker-image01.png";
+-import Image02PNG from "#pkg/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/consistent-visual-assertions-via-playwright-server-in-docker-image02.png";
+-import { Image } from "#pkg/elements/Image.jsx";
+-import MDXContent from "#pkg/writing/posts/consistent-visual-assertions-via-playwright-server-in-docker.mdx";
++import Image01PNG from "#src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/consistent-visual-assertions-via-playwright-server-in-docker-image01.png";
++import Image02PNG from "#src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/consistent-visual-assertions-via-playwright-server-in-docker-image02.png";
++import { Image } from "#src/elements/Image.tsx";
++import MDXContent from "#src/writing/posts/consistent-visual-assertions-via-playwright-server-in-docker.mdx";
+ 
+ export function MDXContentClientComponent() {
+   return <MDXContent components={mdxComponents} />;
+diff --git a/apps/patricktree.me/src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/page.tsx b/apps/patricktree.me/src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/page.tsx
+index 3d9119e..ce8ac5c 100644
+--- a/apps/patricktree.me/src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/page.tsx
++++ b/apps/patricktree.me/src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/page.tsx
+@@ -2,12 +2,12 @@ import type { Metadata } from "next";
+ import path from "path";
+ import invariant from "tiny-invariant";
+ 
+-import { MDXContentClientComponent } from "#pkg/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/mdx-content-client-component.jsx";
+-import styles from "#pkg/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/styles.module.css";
+-import { ArticleContainerBlogPost } from "#pkg/components/article-container-blog-post/index.js";
+-import { ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#pkg/mdx/index.js";
++import { MDXContentClientComponent } from "#src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/mdx-content-client-component.tsx";
++import styles from "#src/app/blog/consistent-visual-assertions-via-playwright-server-in-docker/styles.module.css";
++import { ArticleContainerBlogPost } from "#src/components/article-container-blog-post/index.ts";
++import { ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#src/mdx/index.ts";
+ 
+ const faviconsClassName = styles[ClassesAliases.FAVICONS];
+ 
+@@ -39,4 +39,4 @@ export async function generateMetadata(): Promise<Metadata> {
+ 
+ export default BlogPostPage;
+ 
+-export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#pkg/constants-server.js";
++export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#src/constants-server.ts";
+diff --git a/apps/patricktree.me/src/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/mdx-content-client-component.tsx b/apps/patricktree.me/src/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/mdx-content-client-component.tsx
+index 4eece01..c7eeb71 100644
+--- a/apps/patricktree.me/src/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/mdx-content-client-component.tsx
++++ b/apps/patricktree.me/src/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/mdx-content-client-component.tsx
+@@ -1,5 +1,5 @@
+ "use client";
+-import MDXContent from "#pkg/writing/posts/how-prisma-adapts-result-types-based-on-the-actual-arguments-given.mdx";
++import MDXContent from "#src/writing/posts/how-prisma-adapts-result-types-based-on-the-actual-arguments-given.mdx";
+ 
+ export function MDXContentClientComponent() {
+   return <MDXContent />;
+diff --git a/apps/patricktree.me/src/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/page.tsx b/apps/patricktree.me/src/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/page.tsx
+index 12f33b8..f94c614 100644
+--- a/apps/patricktree.me/src/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/page.tsx
++++ b/apps/patricktree.me/src/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/page.tsx
+@@ -2,12 +2,12 @@ import type { Metadata } from "next";
+ import path from "path";
+ import invariant from "tiny-invariant";
+ 
+-import { MDXContentClientComponent } from "#pkg/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/mdx-content-client-component.jsx";
+-import styles from "#pkg/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/styles.module.css";
+-import { ArticleContainerBlogPost } from "#pkg/components/article-container-blog-post/index.js";
+-import { ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#pkg/mdx/index.js";
++import { MDXContentClientComponent } from "#src/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/mdx-content-client-component.tsx";
++import styles from "#src/app/blog/how-prisma-adapts-result-types-based-on-the-actual-arguments-given/styles.module.css";
++import { ArticleContainerBlogPost } from "#src/components/article-container-blog-post/index.ts";
++import { ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#src/mdx/index.ts";
+ 
+ const faviconsClassName = styles[ClassesAliases.FAVICONS];
+ 
+@@ -39,4 +39,4 @@ export async function generateMetadata(): Promise<Metadata> {
+ 
+ export default BlogPostPage;
+ 
+-export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#pkg/constants-server.js";
++export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#src/constants-server.ts";
+diff --git a/apps/patricktree.me/src/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/mdx-content-client-component.tsx b/apps/patricktree.me/src/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/mdx-content-client-component.tsx
+index b4b3fb8..446cb60 100644
+--- a/apps/patricktree.me/src/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/mdx-content-client-component.tsx
++++ b/apps/patricktree.me/src/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/mdx-content-client-component.tsx
+@@ -1,5 +1,5 @@
+ "use client";
+-import MDXContent from "#pkg/writing/posts/large-scale-code-changes-using-asts-and-jscodeshift.mdx";
++import MDXContent from "#src/writing/posts/large-scale-code-changes-using-asts-and-jscodeshift.mdx";
+ 
+ export function MDXContentClientComponent() {
+   return <MDXContent />;
+diff --git a/apps/patricktree.me/src/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/page.tsx b/apps/patricktree.me/src/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/page.tsx
+index 702f978..e1c66b7 100644
+--- a/apps/patricktree.me/src/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/page.tsx
++++ b/apps/patricktree.me/src/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/page.tsx
+@@ -2,12 +2,12 @@ import type { Metadata } from "next";
+ import path from "path";
+ import invariant from "tiny-invariant";
+ 
+-import { MDXContentClientComponent } from "#pkg/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/mdx-content-client-component.jsx";
+-import styles from "#pkg/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/styles.module.css";
+-import { ArticleContainerBlogPost } from "#pkg/components/article-container-blog-post/index.js";
+-import { ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#pkg/mdx/index.js";
++import { MDXContentClientComponent } from "#src/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/mdx-content-client-component.tsx";
++import styles from "#src/app/blog/large-scale-code-changes-using-asts-and-jscodeshift/styles.module.css";
++import { ArticleContainerBlogPost } from "#src/components/article-container-blog-post/index.ts";
++import { ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#src/mdx/index.ts";
+ 
+ const faviconsClassName = styles[ClassesAliases.FAVICONS];
+ 
+@@ -39,4 +39,4 @@ export async function generateMetadata(): Promise<Metadata> {
+ 
+ export default BlogPostPage;
+ 
+-export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#pkg/constants-server.js";
++export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#src/constants-server.ts";
+diff --git a/apps/patricktree.me/src/app/blog/my-agentic-coding-setup-february-2026/mdx-content-client-component.tsx b/apps/patricktree.me/src/app/blog/my-agentic-coding-setup-february-2026/mdx-content-client-component.tsx
+index bf52eb8..967de67 100644
+--- a/apps/patricktree.me/src/app/blog/my-agentic-coding-setup-february-2026/mdx-content-client-component.tsx
++++ b/apps/patricktree.me/src/app/blog/my-agentic-coding-setup-february-2026/mdx-content-client-component.tsx
+@@ -2,10 +2,10 @@
+ 
+ import { styled } from "@pigment-css/react";
+ 
+-import Image01PNG from "#pkg/app/blog/my-agentic-coding-setup-february-2026/my-agentic-coding-setup-february-2026-image01.png";
+-import Image02PNG from "#pkg/app/blog/my-agentic-coding-setup-february-2026/my-agentic-coding-setup-february-2026-image02.png";
+-import { Image } from "#pkg/elements/Image.jsx";
+-import MDXContent from "#pkg/writing/posts/my-agentic-coding-setup-february-2026.mdx";
++import Image01PNG from "#src/app/blog/my-agentic-coding-setup-february-2026/my-agentic-coding-setup-february-2026-image01.png";
++import Image02PNG from "#src/app/blog/my-agentic-coding-setup-february-2026/my-agentic-coding-setup-february-2026-image02.png";
++import { Image } from "#src/elements/Image.tsx";
++import MDXContent from "#src/writing/posts/my-agentic-coding-setup-february-2026.mdx";
+ 
+ export function MDXContentClientComponent() {
+   return <MDXContent components={mdxComponents} />;
+diff --git a/apps/patricktree.me/src/app/blog/my-agentic-coding-setup-february-2026/page.tsx b/apps/patricktree.me/src/app/blog/my-agentic-coding-setup-february-2026/page.tsx
+index d681636..c639fb4 100644
+--- a/apps/patricktree.me/src/app/blog/my-agentic-coding-setup-february-2026/page.tsx
++++ b/apps/patricktree.me/src/app/blog/my-agentic-coding-setup-february-2026/page.tsx
+@@ -2,12 +2,12 @@ import type { Metadata } from "next";
+ import path from "path";
+ import invariant from "tiny-invariant";
+ 
+-import { MDXContentClientComponent } from "#pkg/app/blog/my-agentic-coding-setup-february-2026/mdx-content-client-component.jsx";
+-import styles from "#pkg/app/blog/my-agentic-coding-setup-february-2026/styles.module.css";
+-import { ArticleContainerBlogPost } from "#pkg/components/article-container-blog-post/index.js";
+-import { ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#pkg/mdx/index.js";
++import { MDXContentClientComponent } from "#src/app/blog/my-agentic-coding-setup-february-2026/mdx-content-client-component.tsx";
++import styles from "#src/app/blog/my-agentic-coding-setup-february-2026/styles.module.css";
++import { ArticleContainerBlogPost } from "#src/components/article-container-blog-post/index.ts";
++import { ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#src/mdx/index.ts";
+ 
+ const faviconsClassName = styles[ClassesAliases.FAVICONS];
+ 
+@@ -39,4 +39,4 @@ export async function generateMetadata(): Promise<Metadata> {
+ 
+ export default BlogPostPage;
+ 
+-export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#pkg/constants-server.js";
++export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#src/constants-server.ts";
+diff --git a/apps/patricktree.me/src/app/blog/testing-package-consumption-scenarios/mdx-content-client-component.tsx b/apps/patricktree.me/src/app/blog/testing-package-consumption-scenarios/mdx-content-client-component.tsx
+index 7ef564f..df2921b 100644
+--- a/apps/patricktree.me/src/app/blog/testing-package-consumption-scenarios/mdx-content-client-component.tsx
++++ b/apps/patricktree.me/src/app/blog/testing-package-consumption-scenarios/mdx-content-client-component.tsx
+@@ -1,5 +1,5 @@
+ "use client";
+-import MDXContent from "#pkg/writing/posts/testing-package-consumption-scenarios.mdx";
++import MDXContent from "#src/writing/posts/testing-package-consumption-scenarios.mdx";
+ 
+ export function MDXContentClientComponent() {
+   return <MDXContent />;
+diff --git a/apps/patricktree.me/src/app/blog/testing-package-consumption-scenarios/page.tsx b/apps/patricktree.me/src/app/blog/testing-package-consumption-scenarios/page.tsx
+index 78755c0..2125b0d 100644
+--- a/apps/patricktree.me/src/app/blog/testing-package-consumption-scenarios/page.tsx
++++ b/apps/patricktree.me/src/app/blog/testing-package-consumption-scenarios/page.tsx
+@@ -2,12 +2,12 @@ import type { Metadata } from "next";
+ import path from "path";
+ import invariant from "tiny-invariant";
+ 
+-import { MDXContentClientComponent } from "#pkg/app/blog/testing-package-consumption-scenarios/mdx-content-client-component.jsx";
+-import styles from "#pkg/app/blog/testing-package-consumption-scenarios/styles.module.css";
+-import { ArticleContainerBlogPost } from "#pkg/components/article-container-blog-post/index.js";
+-import { ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#pkg/mdx/index.js";
++import { MDXContentClientComponent } from "#src/app/blog/testing-package-consumption-scenarios/mdx-content-client-component.tsx";
++import styles from "#src/app/blog/testing-package-consumption-scenarios/styles.module.css";
++import { ArticleContainerBlogPost } from "#src/components/article-container-blog-post/index.ts";
++import { ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#src/mdx/index.ts";
+ 
+ const faviconsClassName = styles[ClassesAliases.FAVICONS];
+ 
+@@ -39,4 +39,4 @@ export async function generateMetadata(): Promise<Metadata> {
+ 
+ export default BlogPostPage;
+ 
+-export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#pkg/constants-server.js";
++export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#src/constants-server.ts";
+diff --git a/apps/patricktree.me/src/app/blog/using-playwright-to-run-unit-tests/mdx-content-client-component.tsx b/apps/patricktree.me/src/app/blog/using-playwright-to-run-unit-tests/mdx-content-client-component.tsx
+index d26f1cb..04fbdb9 100644
+--- a/apps/patricktree.me/src/app/blog/using-playwright-to-run-unit-tests/mdx-content-client-component.tsx
++++ b/apps/patricktree.me/src/app/blog/using-playwright-to-run-unit-tests/mdx-content-client-component.tsx
+@@ -1,5 +1,5 @@
+ "use client";
+-import MDXContent from "#pkg/writing/posts/using-playwright-to-run-unit-tests.mdx";
++import MDXContent from "#src/writing/posts/using-playwright-to-run-unit-tests.mdx";
+ 
+ export function MDXContentClientComponent() {
+   return <MDXContent />;
+diff --git a/apps/patricktree.me/src/app/blog/using-playwright-to-run-unit-tests/page.tsx b/apps/patricktree.me/src/app/blog/using-playwright-to-run-unit-tests/page.tsx
+index c0cf4d5..1b6b0e2 100644
+--- a/apps/patricktree.me/src/app/blog/using-playwright-to-run-unit-tests/page.tsx
++++ b/apps/patricktree.me/src/app/blog/using-playwright-to-run-unit-tests/page.tsx
+@@ -2,12 +2,12 @@ import type { Metadata } from "next";
+ import path from "path";
+ import invariant from "tiny-invariant";
+ 
+-import { MDXContentClientComponent } from "#pkg/app/blog/using-playwright-to-run-unit-tests/mdx-content-client-component.jsx";
+-import styles from "#pkg/app/blog/using-playwright-to-run-unit-tests/styles.module.css";
+-import { ArticleContainerBlogPost } from "#pkg/components/article-container-blog-post/index.js";
+-import { ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#pkg/mdx/index.js";
++import { MDXContentClientComponent } from "#src/app/blog/using-playwright-to-run-unit-tests/mdx-content-client-component.tsx";
++import styles from "#src/app/blog/using-playwright-to-run-unit-tests/styles.module.css";
++import { ArticleContainerBlogPost } from "#src/components/article-container-blog-post/index.ts";
++import { ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#src/mdx/index.ts";
+ 
+ const faviconsClassName = styles[ClassesAliases.FAVICONS];
+ 
+@@ -39,4 +39,4 @@ export async function generateMetadata(): Promise<Metadata> {
+ 
+ export default BlogPostPage;
+ 
+-export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#pkg/constants-server.js";
++export { BLOG_REFETCH_INTERVAL_SECONDS as revalidate } from "#src/constants-server.ts";
+diff --git a/apps/patricktree.me/src/app/global-styles.ts b/apps/patricktree.me/src/app/global-styles.ts
+index 88d4d7d..3643657 100644
+--- a/apps/patricktree.me/src/app/global-styles.ts
++++ b/apps/patricktree.me/src/app/global-styles.ts
+@@ -1,4 +1,4 @@
+-import { Animations, ColorTheme, DataAttribute } from "#pkg/constants-browser.js";
++import { Animations, ColorTheme, DataAttribute } from "#src/constants-browser.ts";
+ 
+ export const cssReset = css`
+   @layer reset {
+diff --git a/apps/patricktree.me/src/app/layout.tsx b/apps/patricktree.me/src/app/layout.tsx
+index 38e0724..1bb2118 100644
+--- a/apps/patricktree.me/src/app/layout.tsx
++++ b/apps/patricktree.me/src/app/layout.tsx
+@@ -1,4 +1,4 @@
+-import "#pkg/app/cascade-layers-definition.css";
++import "#src/app/cascade-layers-definition.css";
+ import "@pigment-css/react/styles.css";
+ import "@fontsource-variable/rubik";
+ import { styled } from "@pigment-css/react";
+@@ -9,11 +9,11 @@ import localFont from "next/font/local";
+ import { cookies } from "next/headers";
+ import type React from "react";
+ 
+-import { cssReset, cssBase, cssPrismaTheme } from "#pkg/app/global-styles.js";
+-import { EnableAnimationsAfterHydration } from "#pkg/components/enable-animations-after-hydration/EnableAnimationsAfterHydration.jsx";
+-import { Footer } from "#pkg/components/footer/index.js";
+-import { Header } from "#pkg/components/header/index.js";
+-import { config } from "#pkg/config.js";
++import { cssReset, cssBase, cssPrismaTheme } from "#src/app/global-styles.ts";
++import { EnableAnimationsAfterHydration } from "#src/components/enable-animations-after-hydration/EnableAnimationsAfterHydration.tsx";
++import { Footer } from "#src/components/footer/index.ts";
++import { Header } from "#src/components/header/index.ts";
++import { config } from "#src/config.ts";
+ import {
+   Animations,
+   Classes,
+@@ -22,7 +22,7 @@ import {
+   DataAttribute,
+   IsAnimationEnabled,
+   TOC_QUERY,
+-} from "#pkg/constants-browser.js";
++} from "#src/constants-browser.ts";
+ 
+ const fontMonospace = localFont({
+   src: [
+diff --git a/apps/patricktree.me/src/app/page.tsx b/apps/patricktree.me/src/app/page.tsx
+index 1e5fd04..c85282e 100644
+--- a/apps/patricktree.me/src/app/page.tsx
++++ b/apps/patricktree.me/src/app/page.tsx
+@@ -5,14 +5,14 @@ import invariant from "tiny-invariant";
+ 
+ import { schema_listingFrontmatterData } from "@patricktree-homepage/mdx/schema";
+ 
+-import { headingIds } from "#pkg/app/heading-ids.js";
+-import { ArticlesList } from "#pkg/components/articles-list/index.js";
+-import { Introduction } from "#pkg/components/introduction/index.js";
+-import { Main } from "#pkg/components/main/index.js";
+-import { ProjectTile } from "#pkg/components/project-tile/index.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { getAllMarkdownFiles, getAllMarkdownFilesMatchingSchema } from "#pkg/mdx/index.js";
+-import { PROJECT_ASSETS } from "#pkg/project-assets.js";
++import { headingIds } from "#src/app/heading-ids.ts";
++import { ArticlesList } from "#src/components/articles-list/index.ts";
++import { Introduction } from "#src/components/introduction/index.ts";
++import { Main } from "#src/components/main/index.ts";
++import { ProjectTile } from "#src/components/project-tile/index.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { getAllMarkdownFiles, getAllMarkdownFilesMatchingSchema } from "#src/mdx/index.ts";
++import { PROJECT_ASSETS } from "#src/project-assets.ts";
+ 
+ async function HomePage() {
+   const [projects, posts, tidbits] = await Promise.all([
+diff --git a/apps/patricktree.me/src/app/projects/cup-create-an-audiobook-from-a-url/mdx-content-client-component.tsx b/apps/patricktree.me/src/app/projects/cup-create-an-audiobook-from-a-url/mdx-content-client-component.tsx
+index 62a9dd8..8d503b8 100644
+--- a/apps/patricktree.me/src/app/projects/cup-create-an-audiobook-from-a-url/mdx-content-client-component.tsx
++++ b/apps/patricktree.me/src/app/projects/cup-create-an-audiobook-from-a-url/mdx-content-client-component.tsx
+@@ -2,7 +2,7 @@
+ 
+ import { ExternalLink } from "react-feather";
+ 
+-import MDXContent from "#pkg/writing/projects/cup-create-an-audiobook-from-a-url.mdx";
++import MDXContent from "#src/writing/projects/cup-create-an-audiobook-from-a-url.mdx";
+ 
+ export function MDXContentClientComponent() {
+   return <MDXContent components={mdxComponents} />;
+diff --git a/apps/patricktree.me/src/app/projects/cup-create-an-audiobook-from-a-url/page.tsx b/apps/patricktree.me/src/app/projects/cup-create-an-audiobook-from-a-url/page.tsx
+index d9b5c45..c8eb30d 100644
+--- a/apps/patricktree.me/src/app/projects/cup-create-an-audiobook-from-a-url/page.tsx
++++ b/apps/patricktree.me/src/app/projects/cup-create-an-audiobook-from-a-url/page.tsx
+@@ -4,13 +4,13 @@ import invariant from "tiny-invariant";
+ 
+ import { schema_listingFrontmatterData } from "@patricktree-homepage/mdx/schema";
+ 
+-import { MDXContentClientComponent } from "#pkg/app/projects/cup-create-an-audiobook-from-a-url/mdx-content-client-component.jsx";
+-import styles from "#pkg/app/projects/cup-create-an-audiobook-from-a-url/styles.module.css";
+-import { ArticleContainerProject } from "#pkg/components/article-container-project/index.js";
+-import { ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#pkg/mdx/index.js";
+-import { PROJECT_ASSETS } from "#pkg/project-assets.js";
++import { MDXContentClientComponent } from "#src/app/projects/cup-create-an-audiobook-from-a-url/mdx-content-client-component.tsx";
++import styles from "#src/app/projects/cup-create-an-audiobook-from-a-url/styles.module.css";
++import { ArticleContainerProject } from "#src/components/article-container-project/index.ts";
++import { ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#src/mdx/index.ts";
++import { PROJECT_ASSETS } from "#src/project-assets.ts";
+ 
+ const faviconsClassName = styles[ClassesAliases.FAVICONS];
+ 
+diff --git a/apps/patricktree.me/src/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/mdx-content-client-component.tsx b/apps/patricktree.me/src/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/mdx-content-client-component.tsx
+index 6a5f77e..e200281 100644
+--- a/apps/patricktree.me/src/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/mdx-content-client-component.tsx
++++ b/apps/patricktree.me/src/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/mdx-content-client-component.tsx
+@@ -1,5 +1,5 @@
+ "use client";
+-import MDXContent from "#pkg/writing/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions.mdx";
++import MDXContent from "#src/writing/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions.mdx";
+ 
+ export function MDXContentClientComponent() {
+   return <MDXContent />;
+diff --git a/apps/patricktree.me/src/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/page.tsx b/apps/patricktree.me/src/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/page.tsx
+index 9350283..2b3368e 100644
+--- a/apps/patricktree.me/src/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/page.tsx
++++ b/apps/patricktree.me/src/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/page.tsx
+@@ -2,12 +2,12 @@ import type { Metadata } from "next";
+ import path from "path";
+ import invariant from "tiny-invariant";
+ 
+-import { MDXContentClientComponent } from "#pkg/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/mdx-content-client-component.jsx";
+-import styles from "#pkg/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/styles.module.css";
+-import { ArticleContainerTidbit } from "#pkg/components/article-container-tidbit/index.js";
+-import { ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#pkg/mdx/index.js";
++import { MDXContentClientComponent } from "#src/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/mdx-content-client-component.tsx";
++import styles from "#src/app/tidbits/multiple-vs-code-instances-with-separate-nodejs-versions/styles.module.css";
++import { ArticleContainerTidbit } from "#src/components/article-container-tidbit/index.ts";
++import { ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#src/mdx/index.ts";
+ 
+ const faviconsClassName = styles[ClassesAliases.FAVICONS];
+ 
+diff --git a/apps/patricktree.me/src/app/tidbits/my-macos-setup-february-2026/mdx-content-client-component.tsx b/apps/patricktree.me/src/app/tidbits/my-macos-setup-february-2026/mdx-content-client-component.tsx
+index 5bdedc3..2ff3a26 100644
+--- a/apps/patricktree.me/src/app/tidbits/my-macos-setup-february-2026/mdx-content-client-component.tsx
++++ b/apps/patricktree.me/src/app/tidbits/my-macos-setup-february-2026/mdx-content-client-component.tsx
+@@ -2,11 +2,11 @@
+ 
+ import { styled } from "@pigment-css/react";
+ 
+-import Image01PNG from "#pkg/app/tidbits/my-macos-setup-february-2026/my-macos-setup-february-2026-image01.png";
+-import Image02PNG from "#pkg/app/tidbits/my-macos-setup-february-2026/my-macos-setup-february-2026-image02.png";
+-import Image03PNG from "#pkg/app/tidbits/my-macos-setup-february-2026/my-macos-setup-february-2026-image03.png";
+-import { Image } from "#pkg/elements/Image.jsx";
+-import MDXContent from "#pkg/writing/tidbits/my-macos-setup-february-2026.mdx";
++import Image01PNG from "#src/app/tidbits/my-macos-setup-february-2026/my-macos-setup-february-2026-image01.png";
++import Image02PNG from "#src/app/tidbits/my-macos-setup-february-2026/my-macos-setup-february-2026-image02.png";
++import Image03PNG from "#src/app/tidbits/my-macos-setup-february-2026/my-macos-setup-february-2026-image03.png";
++import { Image } from "#src/elements/Image.tsx";
++import MDXContent from "#src/writing/tidbits/my-macos-setup-february-2026.mdx";
+ 
+ export function MDXContentClientComponent() {
+   return <MDXContent components={mdxComponents} />;
+diff --git a/apps/patricktree.me/src/app/tidbits/my-macos-setup-february-2026/page.tsx b/apps/patricktree.me/src/app/tidbits/my-macos-setup-february-2026/page.tsx
+index 3b2b077..b138ead 100644
+--- a/apps/patricktree.me/src/app/tidbits/my-macos-setup-february-2026/page.tsx
++++ b/apps/patricktree.me/src/app/tidbits/my-macos-setup-february-2026/page.tsx
+@@ -2,12 +2,12 @@ import type { Metadata } from "next";
+ import path from "path";
+ import invariant from "tiny-invariant";
+ 
+-import { MDXContentClientComponent } from "#pkg/app/tidbits/my-macos-setup-february-2026/mdx-content-client-component.jsx";
+-import styles from "#pkg/app/tidbits/my-macos-setup-february-2026/styles.module.css";
+-import { ArticleContainerTidbit } from "#pkg/components/article-container-tidbit/index.js";
+-import { ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#pkg/mdx/index.js";
++import { MDXContentClientComponent } from "#src/app/tidbits/my-macos-setup-february-2026/mdx-content-client-component.tsx";
++import styles from "#src/app/tidbits/my-macos-setup-february-2026/styles.module.css";
++import { ArticleContainerTidbit } from "#src/components/article-container-tidbit/index.ts";
++import { ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#src/mdx/index.ts";
+ 
+ const faviconsClassName = styles[ClassesAliases.FAVICONS];
+ 
+diff --git a/apps/patricktree.me/src/app/tidbits/sensible-tsconfig-defaults/mdx-content-client-component.tsx b/apps/patricktree.me/src/app/tidbits/sensible-tsconfig-defaults/mdx-content-client-component.tsx
+index 6bf49e6..6411a7a 100644
+--- a/apps/patricktree.me/src/app/tidbits/sensible-tsconfig-defaults/mdx-content-client-component.tsx
++++ b/apps/patricktree.me/src/app/tidbits/sensible-tsconfig-defaults/mdx-content-client-component.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+-import { VersionUrlContext } from "#pkg/components/version-tabs/index.js";
+-import MDXContent from "#pkg/writing/tidbits/sensible-tsconfig-defaults.mdx";
++import { VersionUrlContext } from "#src/components/version-tabs/index.ts";
++import MDXContent from "#src/writing/tidbits/sensible-tsconfig-defaults.mdx";
+ 
+ type MDXContentClientComponentProps = {
+   versionFromUrl: string | undefined;
+diff --git a/apps/patricktree.me/src/app/tidbits/sensible-tsconfig-defaults/page.tsx b/apps/patricktree.me/src/app/tidbits/sensible-tsconfig-defaults/page.tsx
+index 130cf81..995948d 100644
+--- a/apps/patricktree.me/src/app/tidbits/sensible-tsconfig-defaults/page.tsx
++++ b/apps/patricktree.me/src/app/tidbits/sensible-tsconfig-defaults/page.tsx
+@@ -2,13 +2,13 @@ import type { Metadata } from "next";
+ import path from "path";
+ import invariant from "tiny-invariant";
+ 
+-import { MDXContentClientComponent } from "#pkg/app/tidbits/sensible-tsconfig-defaults/mdx-content-client-component.jsx";
+-import styles from "#pkg/app/tidbits/sensible-tsconfig-defaults/styles.module.css";
+-import { ArticleContainerTidbit } from "#pkg/components/article-container-tidbit/index.js";
+-import { SEARCH_PARAM_KEY } from "#pkg/components/version-tabs/constants.jsx";
+-import { ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#pkg/mdx/index.js";
++import { MDXContentClientComponent } from "#src/app/tidbits/sensible-tsconfig-defaults/mdx-content-client-component.tsx";
++import styles from "#src/app/tidbits/sensible-tsconfig-defaults/styles.module.css";
++import { ArticleContainerTidbit } from "#src/components/article-container-tidbit/index.ts";
++import { SEARCH_PARAM_KEY } from "#src/components/version-tabs/constants.tsx";
++import { ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#src/mdx/index.ts";
+ 
+ const faviconsClassName = styles[ClassesAliases.FAVICONS];
+ 
+diff --git a/apps/patricktree.me/src/app/tidbits/wsl-and-ubuntu-web-dev-setup/mdx-content-client-component.tsx b/apps/patricktree.me/src/app/tidbits/wsl-and-ubuntu-web-dev-setup/mdx-content-client-component.tsx
+index 62ca734..fcb7aac 100644
+--- a/apps/patricktree.me/src/app/tidbits/wsl-and-ubuntu-web-dev-setup/mdx-content-client-component.tsx
++++ b/apps/patricktree.me/src/app/tidbits/wsl-and-ubuntu-web-dev-setup/mdx-content-client-component.tsx
+@@ -1,5 +1,5 @@
+ "use client";
+-import MDXContent from "#pkg/writing/tidbits/wsl-and-ubuntu-web-dev-setup.mdx";
++import MDXContent from "#src/writing/tidbits/wsl-and-ubuntu-web-dev-setup.mdx";
+ 
+ export function MDXContentClientComponent() {
+   return <MDXContent />;
+diff --git a/apps/patricktree.me/src/app/tidbits/wsl-and-ubuntu-web-dev-setup/page.tsx b/apps/patricktree.me/src/app/tidbits/wsl-and-ubuntu-web-dev-setup/page.tsx
+index 7f490f8..f0db148 100644
+--- a/apps/patricktree.me/src/app/tidbits/wsl-and-ubuntu-web-dev-setup/page.tsx
++++ b/apps/patricktree.me/src/app/tidbits/wsl-and-ubuntu-web-dev-setup/page.tsx
+@@ -2,12 +2,12 @@ import type { Metadata } from "next";
+ import path from "path";
+ import invariant from "tiny-invariant";
+ 
+-import { MDXContentClientComponent } from "#pkg/app/tidbits/wsl-and-ubuntu-web-dev-setup/mdx-content-client-component.jsx";
+-import styles from "#pkg/app/tidbits/wsl-and-ubuntu-web-dev-setup/styles.module.css";
+-import { ArticleContainerTidbit } from "#pkg/components/article-container-tidbit/index.js";
+-import { ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#pkg/mdx/index.js";
++import { MDXContentClientComponent } from "#src/app/tidbits/wsl-and-ubuntu-web-dev-setup/mdx-content-client-component.tsx";
++import styles from "#src/app/tidbits/wsl-and-ubuntu-web-dev-setup/styles.module.css";
++import { ArticleContainerTidbit } from "#src/components/article-container-tidbit/index.ts";
++import { ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { mapMDXParseResultToMetadata, parseMDXFileAndCollectHrefs } from "#src/mdx/index.ts";
+ 
+ const faviconsClassName = styles[ClassesAliases.FAVICONS];
+ 
+diff --git a/apps/patricktree.me/src/components/article-components/TocAndArticleReadingTarget.tsx b/apps/patricktree.me/src/components/article-components/TocAndArticleReadingTarget.tsx
+index 961546e..2938552 100644
+--- a/apps/patricktree.me/src/components/article-components/TocAndArticleReadingTarget.tsx
++++ b/apps/patricktree.me/src/components/article-components/TocAndArticleReadingTarget.tsx
+@@ -2,8 +2,8 @@
+ 
+ import { styled } from "@pigment-css/react";
+ 
+-import { useReadingProgressContext } from "#pkg/components/reading-progress-bar/ReadingProgressContext.jsx";
+-import { TOC_QUERY } from "#pkg/constants-browser.js";
++import { useReadingProgressContext } from "#src/components/reading-progress-bar/ReadingProgressContext.tsx";
++import { TOC_QUERY } from "#src/constants-browser.ts";
+ 
+ export const TocAndArticleReadingTarget: React.FC<{ children: React.ReactNode }> = ({
+   children,
+diff --git a/apps/patricktree.me/src/components/article-components/article-components.tsx b/apps/patricktree.me/src/components/article-components/article-components.tsx
+index b4a84ea..decf559 100644
+--- a/apps/patricktree.me/src/components/article-components/article-components.tsx
++++ b/apps/patricktree.me/src/components/article-components/article-components.tsx
+@@ -1,8 +1,8 @@
+ import { styled } from "@pigment-css/react";
+ 
+-import { TOC_QUERY } from "#pkg/constants-browser.js";
+-import { Image } from "#pkg/elements/Image.jsx";
+-import { CodeBlockContainer } from "#pkg/mdx-components.jsx";
++import { TOC_QUERY } from "#src/constants-browser.ts";
++import { Image } from "#src/elements/Image.tsx";
++import { CodeBlockContainer } from "#src/mdx-components.tsx";
+ 
+ export const ArticleContainer = styled.div`
+   display: flex;
+diff --git a/apps/patricktree.me/src/components/article-components/index.tsx b/apps/patricktree.me/src/components/article-components/index.tsx
+index 74058d4..1f06c3a 100644
+--- a/apps/patricktree.me/src/components/article-components/index.tsx
++++ b/apps/patricktree.me/src/components/article-components/index.tsx
+@@ -1,2 +1,2 @@
+-export * from "#pkg/components/article-components/article-components.jsx";
+-export * from "#pkg/components/article-components/TocAndArticleReadingTarget.jsx";
++export * from "#src/components/article-components/article-components.tsx";
++export * from "#src/components/article-components/TocAndArticleReadingTarget.tsx";
+diff --git a/apps/patricktree.me/src/components/article-container-blog-post/ArticleContainerBlogPost.tsx b/apps/patricktree.me/src/components/article-container-blog-post/ArticleContainerBlogPost.tsx
+index 31fbd18..64f7ee7 100644
+--- a/apps/patricktree.me/src/components/article-container-blog-post/ArticleContainerBlogPost.tsx
++++ b/apps/patricktree.me/src/components/article-container-blog-post/ArticleContainerBlogPost.tsx
+@@ -1,7 +1,7 @@
+ import { styled } from "@pigment-css/react";
+ import dayjs from "dayjs";
+ 
+-import profilePic from "#pkg/app/icon.png";
++import profilePic from "#src/app/icon.png";
+ import {
+   ArticleHeading,
+   Article,
+@@ -14,19 +14,19 @@ import {
+   TocAndArticleReadingTarget,
+   TocAside,
+   Timestamps,
+-} from "#pkg/components/article-components/index.jsx";
+-import { SocialShareSection } from "#pkg/components/article-container-blog-post/SocialShareSection.jsx";
+-import { GiscusComments } from "#pkg/components/giscus-comments/index.js";
+-import { Main } from "#pkg/components/main/index.js";
++} from "#src/components/article-components/index.tsx";
++import { SocialShareSection } from "#src/components/article-container-blog-post/SocialShareSection.tsx";
++import { GiscusComments } from "#src/components/giscus-comments/index.ts";
++import { Main } from "#src/components/main/index.ts";
+ import {
+   ReadingProgressBar,
+   ReadingProgressProvider,
+   ReadingProgressSentinel,
+-} from "#pkg/components/reading-progress-bar/index.js";
+-import { TableOfContents } from "#pkg/components/table-of-contents/index.js";
+-import { config } from "#pkg/config.js";
+-import { Anchor, FullBleedWrapper } from "#pkg/elements/index.js";
+-import type { MDXParseResult } from "#pkg/mdx/index.js";
++} from "#src/components/reading-progress-bar/index.ts";
++import { TableOfContents } from "#src/components/table-of-contents/index.ts";
++import { config } from "#src/config.ts";
++import { Anchor, FullBleedWrapper } from "#src/elements/index.ts";
++import type { MDXParseResult } from "#src/mdx/index.ts";
+ 
+ type ArticleContainerBlogPostPropsBase = {
+   mdxContent: React.ReactNode;
+diff --git a/apps/patricktree.me/src/components/article-container-blog-post/SocialShareSection.tsx b/apps/patricktree.me/src/components/article-container-blog-post/SocialShareSection.tsx
+index 9bb1d18..cf3cba2 100644
+--- a/apps/patricktree.me/src/components/article-container-blog-post/SocialShareSection.tsx
++++ b/apps/patricktree.me/src/components/article-container-blog-post/SocialShareSection.tsx
+@@ -2,11 +2,11 @@
+ import { styled } from "@pigment-css/react";
+ import type React from "react";
+ 
+-import { Bsky, X as XIcon } from "#pkg/components/icon-library/index.js";
+-import { config } from "#pkg/config.js";
+-import { Anchor } from "#pkg/elements/index.js";
+-import type { MDXParseResult } from "#pkg/mdx/index.js";
+-import { usePageUrl } from "#pkg/utils/next.utils.js";
++import { Bsky, X as XIcon } from "#src/components/icon-library/index.ts";
++import { config } from "#src/config.ts";
++import { Anchor } from "#src/elements/index.ts";
++import type { MDXParseResult } from "#src/mdx/index.ts";
++import { usePageUrl } from "#src/utils/next.utils.ts";
+ 
+ export type SocialShareSectionProps = { mdxParseResult: MDXParseResult };
+ 
+diff --git a/apps/patricktree.me/src/components/article-container-blog-post/index.ts b/apps/patricktree.me/src/components/article-container-blog-post/index.ts
+index 2ba877f..619333d 100644
+--- a/apps/patricktree.me/src/components/article-container-blog-post/index.ts
++++ b/apps/patricktree.me/src/components/article-container-blog-post/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/article-container-blog-post/ArticleContainerBlogPost.jsx";
++export * from "#src/components/article-container-blog-post/ArticleContainerBlogPost.tsx";
+diff --git a/apps/patricktree.me/src/components/article-container-project/ArticleContainerProject.tsx b/apps/patricktree.me/src/components/article-container-project/ArticleContainerProject.tsx
+index b00eb55..bce9c97 100644
+--- a/apps/patricktree.me/src/components/article-container-project/ArticleContainerProject.tsx
++++ b/apps/patricktree.me/src/components/article-container-project/ArticleContainerProject.tsx
+@@ -1,7 +1,7 @@
+ import { styled } from "@pigment-css/react";
+ import type { StaticImageData } from "next/image.js";
+ 
+-import profilePic from "#pkg/app/icon.png";
++import profilePic from "#src/app/icon.png";
+ import {
+   Article,
+   ArticleContainer,
+@@ -12,16 +12,16 @@ import {
+   FrontMatter,
+   TocAndArticleReadingTarget,
+   TocAside,
+-} from "#pkg/components/article-components/index.jsx";
+-import { Main } from "#pkg/components/main/index.js";
++} from "#src/components/article-components/index.tsx";
++import { Main } from "#src/components/main/index.ts";
+ import {
+   ReadingProgressBar,
+   ReadingProgressProvider,
+   ReadingProgressSentinel,
+-} from "#pkg/components/reading-progress-bar/index.js";
+-import { TableOfContents } from "#pkg/components/table-of-contents/index.js";
+-import { Anchor, Image } from "#pkg/elements/index.js";
+-import type { ProjectMDXParseResult } from "#pkg/mdx/index.js";
++} from "#src/components/reading-progress-bar/index.ts";
++import { TableOfContents } from "#src/components/table-of-contents/index.ts";
++import { Anchor, Image } from "#src/elements/index.ts";
++import type { ProjectMDXParseResult } from "#src/mdx/index.ts";
+ 
+ type ArticleContainerProjectProps = {
+   mdxContent: React.ReactNode;
+diff --git a/apps/patricktree.me/src/components/article-container-project/index.ts b/apps/patricktree.me/src/components/article-container-project/index.ts
+index 1f53ad4..8faa65a 100644
+--- a/apps/patricktree.me/src/components/article-container-project/index.ts
++++ b/apps/patricktree.me/src/components/article-container-project/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/article-container-project/ArticleContainerProject.jsx";
++export * from "#src/components/article-container-project/ArticleContainerProject.tsx";
+diff --git a/apps/patricktree.me/src/components/article-container-tidbit/ArticleContainerTidbit.tsx b/apps/patricktree.me/src/components/article-container-tidbit/ArticleContainerTidbit.tsx
+index a968faa..15ccbec 100644
+--- a/apps/patricktree.me/src/components/article-container-tidbit/ArticleContainerTidbit.tsx
++++ b/apps/patricktree.me/src/components/article-container-tidbit/ArticleContainerTidbit.tsx
+@@ -1,6 +1,6 @@
+ import dayjs from "dayjs";
+ 
+-import profilePic from "#pkg/app/icon.png";
++import profilePic from "#src/app/icon.png";
+ import {
+   Article,
+   ArticleContainer,
+@@ -12,17 +12,17 @@ import {
+   Time,
+   TocAndArticleReadingTarget,
+   TocAside,
+-} from "#pkg/components/article-components/index.jsx";
+-import { GiscusComments } from "#pkg/components/giscus-comments/GiscusComments.jsx";
+-import { Main } from "#pkg/components/main/index.js";
++} from "#src/components/article-components/index.tsx";
++import { GiscusComments } from "#src/components/giscus-comments/GiscusComments.tsx";
++import { Main } from "#src/components/main/index.ts";
+ import {
+   ReadingProgressBar,
+   ReadingProgressProvider,
+   ReadingProgressSentinel,
+-} from "#pkg/components/reading-progress-bar/index.js";
+-import { TableOfContents } from "#pkg/components/table-of-contents/index.js";
+-import { Anchor } from "#pkg/elements/index.js";
+-import type { MDXParseResult } from "#pkg/mdx/index.js";
++} from "#src/components/reading-progress-bar/index.ts";
++import { TableOfContents } from "#src/components/table-of-contents/index.ts";
++import { Anchor } from "#src/elements/index.ts";
++import type { MDXParseResult } from "#src/mdx/index.ts";
+ 
+ type ArticleContainerTidbitPropsBase = {
+   mdxContent: React.ReactNode;
+diff --git a/apps/patricktree.me/src/components/article-container-tidbit/index.ts b/apps/patricktree.me/src/components/article-container-tidbit/index.ts
+index bd1fba3..66fb4d7 100644
+--- a/apps/patricktree.me/src/components/article-container-tidbit/index.ts
++++ b/apps/patricktree.me/src/components/article-container-tidbit/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/article-container-tidbit/ArticleContainerTidbit.jsx";
++export * from "#src/components/article-container-tidbit/ArticleContainerTidbit.tsx";
+diff --git a/apps/patricktree.me/src/components/article-tile/ArticleTile.tsx b/apps/patricktree.me/src/components/article-tile/ArticleTile.tsx
+index 55bb563..bd77c6a 100644
+--- a/apps/patricktree.me/src/components/article-tile/ArticleTile.tsx
++++ b/apps/patricktree.me/src/components/article-tile/ArticleTile.tsx
+@@ -3,7 +3,7 @@ import type React from "react";
+ 
+ import type { ListingFrontmatterData, MDXFile } from "@patricktree-homepage/mdx/schema";
+ 
+-import { Description, Tile, TileAnchor, TileContent, Title } from "#pkg/elements/index.js";
++import { Description, Tile, TileAnchor, TileContent, Title } from "#src/elements/index.ts";
+ 
+ type ArticleTileProps = {
+   article: MDXFile<ListingFrontmatterData>;
+diff --git a/apps/patricktree.me/src/components/article-tile/index.ts b/apps/patricktree.me/src/components/article-tile/index.ts
+index d1c8323..a0bf07a 100644
+--- a/apps/patricktree.me/src/components/article-tile/index.ts
++++ b/apps/patricktree.me/src/components/article-tile/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/article-tile/ArticleTile.jsx";
++export * from "#src/components/article-tile/ArticleTile.tsx";
+diff --git a/apps/patricktree.me/src/components/articles-list/ArticlesList.tsx b/apps/patricktree.me/src/components/articles-list/ArticlesList.tsx
+index e478af2..a27de8f 100644
+--- a/apps/patricktree.me/src/components/articles-list/ArticlesList.tsx
++++ b/apps/patricktree.me/src/components/articles-list/ArticlesList.tsx
+@@ -4,8 +4,8 @@ import type React from "react";
+ 
+ import type { ListingFrontmatterData, MDXFile } from "@patricktree-homepage/mdx/schema";
+ 
+-import { ArticleTile } from "#pkg/components/article-tile/index.js";
+-import { QUERIES } from "#pkg/constants-browser.js";
++import { ArticleTile } from "#src/components/article-tile/index.ts";
++import { QUERIES } from "#src/constants-browser.ts";
+ 
+ type ArticlesListEntry = {
+   pathPrefix: string;
+diff --git a/apps/patricktree.me/src/components/articles-list/index.ts b/apps/patricktree.me/src/components/articles-list/index.ts
+index 0386113..8e198ba 100644
+--- a/apps/patricktree.me/src/components/articles-list/index.ts
++++ b/apps/patricktree.me/src/components/articles-list/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/articles-list/ArticlesList.jsx";
++export * from "#src/components/articles-list/ArticlesList.tsx";
+diff --git a/apps/patricktree.me/src/components/enable-animations-after-hydration/EnableAnimationsAfterHydration.tsx b/apps/patricktree.me/src/components/enable-animations-after-hydration/EnableAnimationsAfterHydration.tsx
+index 3ebe9f9..6a85bd6 100644
+--- a/apps/patricktree.me/src/components/enable-animations-after-hydration/EnableAnimationsAfterHydration.tsx
++++ b/apps/patricktree.me/src/components/enable-animations-after-hydration/EnableAnimationsAfterHydration.tsx
+@@ -2,7 +2,7 @@
+ import { useIsMounted } from "@patricktree-stack/react-utils/react.utils.jsx";
+ import React from "react";
+ 
+-import { DataAttribute, IsAnimationEnabled } from "#pkg/constants-browser.js";
++import { DataAttribute, IsAnimationEnabled } from "#src/constants-browser.ts";
+ 
+ export const EnableAnimationsAfterHydration: React.FC = () => {
+   const isMounted = useIsMounted();
+diff --git a/apps/patricktree.me/src/components/fancy-anchor/FancyAnchor.tsx b/apps/patricktree.me/src/components/fancy-anchor/FancyAnchor.tsx
+index bf2a406..cd3a240 100644
+--- a/apps/patricktree.me/src/components/fancy-anchor/FancyAnchor.tsx
++++ b/apps/patricktree.me/src/components/fancy-anchor/FancyAnchor.tsx
+@@ -2,8 +2,8 @@ import { urlUtils } from "@patricktree-stack/utils-ecma/url.utils";
+ import { styled } from "@pigment-css/react";
+ import type React from "react";
+ 
+-import { Classes } from "#pkg/constants-browser.js";
+-import { Anchor, type AnchorProps } from "#pkg/elements/index.js";
++import { Classes } from "#src/constants-browser.ts";
++import { Anchor, type AnchorProps } from "#src/elements/index.ts";
+ 
+ const MAX_TEXT_LENGTH_TO_BREAK_ICON_WITH_TEXT = 15;
+ 
+diff --git a/apps/patricktree.me/src/components/fancy-anchor/index.ts b/apps/patricktree.me/src/components/fancy-anchor/index.ts
+index 9b8cff7..30320bb 100644
+--- a/apps/patricktree.me/src/components/fancy-anchor/index.ts
++++ b/apps/patricktree.me/src/components/fancy-anchor/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/fancy-anchor/FancyAnchor.jsx";
++export * from "#src/components/fancy-anchor/FancyAnchor.tsx";
+diff --git a/apps/patricktree.me/src/components/footer/Footer.tsx b/apps/patricktree.me/src/components/footer/Footer.tsx
+index 80c8939..e2b985f 100644
+--- a/apps/patricktree.me/src/components/footer/Footer.tsx
++++ b/apps/patricktree.me/src/components/footer/Footer.tsx
+@@ -3,7 +3,7 @@ import dayjs from "dayjs";
+ import Link from "next/link";
+ import type React from "react";
+ 
+-import { SocialMediaLinks } from "#pkg/components/footer/SocialMediaLinks.jsx";
++import { SocialMediaLinks } from "#src/components/footer/SocialMediaLinks.tsx";
+ 
+ export const Footer: React.FC = () => {
+   return (
+diff --git a/apps/patricktree.me/src/components/footer/SocialMediaLinks.tsx b/apps/patricktree.me/src/components/footer/SocialMediaLinks.tsx
+index b0f646c..b565fc5 100644
+--- a/apps/patricktree.me/src/components/footer/SocialMediaLinks.tsx
++++ b/apps/patricktree.me/src/components/footer/SocialMediaLinks.tsx
+@@ -2,9 +2,9 @@ import { styled } from "@pigment-css/react";
+ import type React from "react";
+ import { GitHub, Linkedin } from "react-feather";
+ 
+-import { Bsky, X } from "#pkg/components/icon-library/index.js";
+-import { config } from "#pkg/config.js";
+-import { Anchor, type AnchorProps } from "#pkg/elements/index.js";
++import { Bsky, X } from "#src/components/icon-library/index.ts";
++import { config } from "#src/config.ts";
++import { Anchor, type AnchorProps } from "#src/elements/index.ts";
+ 
+ export const SocialMediaLinks: React.FC = () => (
+   <LinksList>
+diff --git a/apps/patricktree.me/src/components/footer/index.ts b/apps/patricktree.me/src/components/footer/index.ts
+index 3be12e2..e89da7b 100644
+--- a/apps/patricktree.me/src/components/footer/index.ts
++++ b/apps/patricktree.me/src/components/footer/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/footer/Footer.jsx";
++export * from "#src/components/footer/Footer.tsx";
+diff --git a/apps/patricktree.me/src/components/giscus-comments/GiscusComments.tsx b/apps/patricktree.me/src/components/giscus-comments/GiscusComments.tsx
+index 93b4a25..fbe8356 100644
+--- a/apps/patricktree.me/src/components/giscus-comments/GiscusComments.tsx
++++ b/apps/patricktree.me/src/components/giscus-comments/GiscusComments.tsx
+@@ -3,8 +3,8 @@
+ import Giscus from "@giscus/react";
+ import { useEffect, useState } from "react";
+ 
+-import { config } from "#pkg/config.js";
+-import { ColorTheme, DataAttribute } from "#pkg/constants-browser.js";
++import { config } from "#src/config.ts";
++import { ColorTheme, DataAttribute } from "#src/constants-browser.ts";
+ 
+ export const GiscusComments: React.FC<{ giscusTerm: string }> = ({ giscusTerm }) => {
+   const [theme, setTheme] = useState<string>("light");
+diff --git a/apps/patricktree.me/src/components/giscus-comments/index.ts b/apps/patricktree.me/src/components/giscus-comments/index.ts
+index 4b6e356..b020d81 100644
+--- a/apps/patricktree.me/src/components/giscus-comments/index.ts
++++ b/apps/patricktree.me/src/components/giscus-comments/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/giscus-comments/GiscusComments.jsx";
++export * from "#src/components/giscus-comments/GiscusComments.tsx";
+diff --git a/apps/patricktree.me/src/components/header/Header.tsx b/apps/patricktree.me/src/components/header/Header.tsx
+index 07d0ebb..d187d20 100644
+--- a/apps/patricktree.me/src/components/header/Header.tsx
++++ b/apps/patricktree.me/src/components/header/Header.tsx
+@@ -1,9 +1,9 @@
+ import { styled } from "@pigment-css/react";
+ import type React from "react";
+ 
+-import { Nav } from "#pkg/components/nav/index.js";
+-import { RssFeedAnchor } from "#pkg/components/rss-feed-anchor/index.js";
+-import { ToggleThemeButton } from "#pkg/components/toggle-theme-button/index.js";
++import { Nav } from "#src/components/nav/index.ts";
++import { RssFeedAnchor } from "#src/components/rss-feed-anchor/index.ts";
++import { ToggleThemeButton } from "#src/components/toggle-theme-button/index.ts";
+ 
+ export const Header: React.FC = () => {
+   return (
+diff --git a/apps/patricktree.me/src/components/header/index.ts b/apps/patricktree.me/src/components/header/index.ts
+index d61f790..166764a 100644
+--- a/apps/patricktree.me/src/components/header/index.ts
++++ b/apps/patricktree.me/src/components/header/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/header/Header.jsx";
++export * from "#src/components/header/Header.tsx";
+diff --git a/apps/patricktree.me/src/components/icon-library/index.ts b/apps/patricktree.me/src/components/icon-library/index.ts
+index a906717..5a0dd0c 100644
+--- a/apps/patricktree.me/src/components/icon-library/index.ts
++++ b/apps/patricktree.me/src/components/icon-library/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/icon-library/IconLibrary.jsx";
++export * from "#src/components/icon-library/IconLibrary.tsx";
+diff --git a/apps/patricktree.me/src/components/introduction/Introduction.tsx b/apps/patricktree.me/src/components/introduction/Introduction.tsx
+index bcad9fe..3b81abb 100644
+--- a/apps/patricktree.me/src/components/introduction/Introduction.tsx
++++ b/apps/patricktree.me/src/components/introduction/Introduction.tsx
+@@ -2,9 +2,9 @@ import { styled } from "@pigment-css/react";
+ import type React from "react";
+ import { MapPin } from "react-feather";
+ 
+-import profilePic from "#pkg/app/icon.png";
+-import { Image } from "#pkg/elements/Image.jsx";
+-import { commonStyles } from "#pkg/styles/common.styles.js";
++import profilePic from "#src/app/icon.png";
++import { Image } from "#src/elements/Image.tsx";
++import { commonStyles } from "#src/styles/common.styles.ts";
+ 
+ export const Introduction: React.FC = () => {
+   return (
+diff --git a/apps/patricktree.me/src/components/introduction/index.ts b/apps/patricktree.me/src/components/introduction/index.ts
+index 2d54c92..d688cf2 100644
+--- a/apps/patricktree.me/src/components/introduction/index.ts
++++ b/apps/patricktree.me/src/components/introduction/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/introduction/Introduction.jsx";
++export * from "#src/components/introduction/Introduction.tsx";
+diff --git a/apps/patricktree.me/src/components/main/index.ts b/apps/patricktree.me/src/components/main/index.ts
+index 96db981..51d1373 100644
+--- a/apps/patricktree.me/src/components/main/index.ts
++++ b/apps/patricktree.me/src/components/main/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/main/Main.jsx";
++export * from "#src/components/main/Main.tsx";
+diff --git a/apps/patricktree.me/src/components/nav/Nav.tsx b/apps/patricktree.me/src/components/nav/Nav.tsx
+index 2a21024..56c0d1b 100644
+--- a/apps/patricktree.me/src/components/nav/Nav.tsx
++++ b/apps/patricktree.me/src/components/nav/Nav.tsx
+@@ -2,8 +2,8 @@ import { styled } from "@pigment-css/react";
+ import type React from "react";
+ import { Folder, Home, PenTool } from "react-feather";
+ 
+-import { headingIds } from "#pkg/app/heading-ids.js";
+-import { Anchor } from "#pkg/elements/index.js";
++import { headingIds } from "#src/app/heading-ids.ts";
++import { Anchor } from "#src/elements/index.ts";
+ 
+ export const Nav: React.FC = () => {
+   return (
+diff --git a/apps/patricktree.me/src/components/nav/index.ts b/apps/patricktree.me/src/components/nav/index.ts
+index 376d2cb..a68e490 100644
+--- a/apps/patricktree.me/src/components/nav/index.ts
++++ b/apps/patricktree.me/src/components/nav/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/nav/Nav.jsx";
++export * from "#src/components/nav/Nav.tsx";
+diff --git a/apps/patricktree.me/src/components/project-tile/ProjectTile.tsx b/apps/patricktree.me/src/components/project-tile/ProjectTile.tsx
+index 9632433..bd3bf6c 100644
+--- a/apps/patricktree.me/src/components/project-tile/ProjectTile.tsx
++++ b/apps/patricktree.me/src/components/project-tile/ProjectTile.tsx
+@@ -4,8 +4,8 @@ import type React from "react";
+ 
+ import type { ListingFrontmatterData, MDXFile } from "@patricktree-homepage/mdx/schema";
+ 
+-import { QUERIES } from "#pkg/constants-browser.js";
+-import { Description, Image, Tile, TileAnchor, TileContent, Title } from "#pkg/elements/index.js";
++import { QUERIES } from "#src/constants-browser.ts";
++import { Description, Image, Tile, TileAnchor, TileContent, Title } from "#src/elements/index.ts";
+ 
+ type ProjectTileProps = {
+   project: MDXFile<ListingFrontmatterData>;
+diff --git a/apps/patricktree.me/src/components/project-tile/index.ts b/apps/patricktree.me/src/components/project-tile/index.ts
+index aeb2592..be2102f 100644
+--- a/apps/patricktree.me/src/components/project-tile/index.ts
++++ b/apps/patricktree.me/src/components/project-tile/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/project-tile/ProjectTile.jsx";
++export * from "#src/components/project-tile/ProjectTile.tsx";
+diff --git a/apps/patricktree.me/src/components/reading-progress-bar/ReadingProgressBar.tsx b/apps/patricktree.me/src/components/reading-progress-bar/ReadingProgressBar.tsx
+index cd279c9..71164fd 100644
+--- a/apps/patricktree.me/src/components/reading-progress-bar/ReadingProgressBar.tsx
++++ b/apps/patricktree.me/src/components/reading-progress-bar/ReadingProgressBar.tsx
+@@ -3,7 +3,7 @@
+ import { styled } from "@pigment-css/react";
+ import React from "react";
+ 
+-import { useReadingProgressContext } from "#pkg/components/reading-progress-bar/ReadingProgressContext.jsx";
++import { useReadingProgressContext } from "#src/components/reading-progress-bar/ReadingProgressContext.tsx";
+ 
+ export const ReadingProgressBar: React.FC = () => {
+   const progressBarRef = React.useRef<HTMLDivElement>(null);
+diff --git a/apps/patricktree.me/src/components/reading-progress-bar/ReadingProgressSentinel.tsx b/apps/patricktree.me/src/components/reading-progress-bar/ReadingProgressSentinel.tsx
+index 4dd5cd5..bdccd18 100644
+--- a/apps/patricktree.me/src/components/reading-progress-bar/ReadingProgressSentinel.tsx
++++ b/apps/patricktree.me/src/components/reading-progress-bar/ReadingProgressSentinel.tsx
+@@ -2,7 +2,7 @@
+ 
+ import { styled } from "@pigment-css/react";
+ 
+-import { useReadingProgressContext } from "#pkg/components/reading-progress-bar/ReadingProgressContext.jsx";
++import { useReadingProgressContext } from "#src/components/reading-progress-bar/ReadingProgressContext.tsx";
+ 
+ export const ReadingProgressSentinel: React.FC = () => {
+   const { setReadingEnd } = useReadingProgressContext();
+diff --git a/apps/patricktree.me/src/components/reading-progress-bar/index.ts b/apps/patricktree.me/src/components/reading-progress-bar/index.ts
+index c5bbc49..7b2fce6 100644
+--- a/apps/patricktree.me/src/components/reading-progress-bar/index.ts
++++ b/apps/patricktree.me/src/components/reading-progress-bar/index.ts
+@@ -1,3 +1,3 @@
+-export * from "#pkg/components/reading-progress-bar/ReadingProgressBar.jsx";
+-export * from "#pkg/components/reading-progress-bar/ReadingProgressContext.jsx";
+-export * from "#pkg/components/reading-progress-bar/ReadingProgressSentinel.jsx";
++export * from "#src/components/reading-progress-bar/ReadingProgressBar.tsx";
++export * from "#src/components/reading-progress-bar/ReadingProgressContext.tsx";
++export * from "#src/components/reading-progress-bar/ReadingProgressSentinel.tsx";
+diff --git a/apps/patricktree.me/src/components/rss-feed-anchor/RssFeedAnchor.tsx b/apps/patricktree.me/src/components/rss-feed-anchor/RssFeedAnchor.tsx
+index d69caaa..8d3a6a8 100644
+--- a/apps/patricktree.me/src/components/rss-feed-anchor/RssFeedAnchor.tsx
++++ b/apps/patricktree.me/src/components/rss-feed-anchor/RssFeedAnchor.tsx
+@@ -2,7 +2,7 @@ import { styled } from "@pigment-css/react";
+ import type React from "react";
+ import { Rss } from "react-feather";
+ 
+-import { Anchor } from "#pkg/elements/index.js";
++import { Anchor } from "#src/elements/index.ts";
+ 
+ export const RssFeedAnchor: React.FC = () => {
+   return (
+diff --git a/apps/patricktree.me/src/components/rss-feed-anchor/index.ts b/apps/patricktree.me/src/components/rss-feed-anchor/index.ts
+index 72d2746..36769a6 100644
+--- a/apps/patricktree.me/src/components/rss-feed-anchor/index.ts
++++ b/apps/patricktree.me/src/components/rss-feed-anchor/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/rss-feed-anchor/RssFeedAnchor.jsx";
++export * from "#src/components/rss-feed-anchor/RssFeedAnchor.tsx";
+diff --git a/apps/patricktree.me/src/components/table-of-contents/TableOfContents.tsx b/apps/patricktree.me/src/components/table-of-contents/TableOfContents.tsx
+index 1a9bf9c..353d584 100644
+--- a/apps/patricktree.me/src/components/table-of-contents/TableOfContents.tsx
++++ b/apps/patricktree.me/src/components/table-of-contents/TableOfContents.tsx
+@@ -3,7 +3,7 @@ import React from "react";
+ 
+ import type { Heading } from "@patricktree-homepage/mdx/schema";
+ 
+-import { TableOfContentsAnchors } from "#pkg/components/table-of-contents/TableOfContentsAnchors.jsx";
++import { TableOfContentsAnchors } from "#src/components/table-of-contents/TableOfContentsAnchors.tsx";
+ 
+ export type TableOfContentsProps = {
+   headings: Heading[];
+diff --git a/apps/patricktree.me/src/components/table-of-contents/TableOfContentsAnchors.tsx b/apps/patricktree.me/src/components/table-of-contents/TableOfContentsAnchors.tsx
+index 731e457..54f03a0 100644
+--- a/apps/patricktree.me/src/components/table-of-contents/TableOfContentsAnchors.tsx
++++ b/apps/patricktree.me/src/components/table-of-contents/TableOfContentsAnchors.tsx
+@@ -7,8 +7,8 @@ import invariant from "tiny-invariant";
+ import type { Heading } from "@patricktree-homepage/mdx/schema";
+ import { uiUtils } from "@patricktree-homepage/ui-utils/ui.utils";
+ 
+-import { TOC_QUERY } from "#pkg/constants-browser.js";
+-import { Anchor } from "#pkg/elements/index.js";
++import { TOC_QUERY } from "#src/constants-browser.ts";
++import { Anchor } from "#src/elements/index.ts";
+ 
+ export type TableOfContentsAnchorsProps = {
+   headings: Heading[];
+diff --git a/apps/patricktree.me/src/components/table-of-contents/index.ts b/apps/patricktree.me/src/components/table-of-contents/index.ts
+index 3677b37..eb258e3 100644
+--- a/apps/patricktree.me/src/components/table-of-contents/index.ts
++++ b/apps/patricktree.me/src/components/table-of-contents/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/table-of-contents/TableOfContents.jsx";
++export * from "#src/components/table-of-contents/TableOfContents.tsx";
+diff --git a/apps/patricktree.me/src/components/toggle-theme-button/ToggleThemeButton.tsx b/apps/patricktree.me/src/components/toggle-theme-button/ToggleThemeButton.tsx
+index 4512852..2f982fc 100644
+--- a/apps/patricktree.me/src/components/toggle-theme-button/ToggleThemeButton.tsx
++++ b/apps/patricktree.me/src/components/toggle-theme-button/ToggleThemeButton.tsx
+@@ -4,8 +4,8 @@ import { styled } from "@pigment-css/react";
+ import type React from "react";
+ import { Moon, Sun } from "react-feather";
+ 
+-import { Classes, ColorTheme, CookieName, DataAttribute } from "#pkg/constants-browser.js";
+-import { IconButton } from "#pkg/elements/index.js";
++import { Classes, ColorTheme, CookieName, DataAttribute } from "#src/constants-browser.ts";
++import { IconButton } from "#src/elements/index.ts";
+ 
+ const iconSize = 20;
+ 
+diff --git a/apps/patricktree.me/src/components/toggle-theme-button/index.ts b/apps/patricktree.me/src/components/toggle-theme-button/index.ts
+index fcd304e..0a08f6a 100644
+--- a/apps/patricktree.me/src/components/toggle-theme-button/index.ts
++++ b/apps/patricktree.me/src/components/toggle-theme-button/index.ts
+@@ -1 +1 @@
+-export * from "#pkg/components/toggle-theme-button/ToggleThemeButton.jsx";
++export * from "#src/components/toggle-theme-button/ToggleThemeButton.tsx";
+diff --git a/apps/patricktree.me/src/components/version-tabs/Version.tsx b/apps/patricktree.me/src/components/version-tabs/Version.tsx
+index 14e6ad6..d44b644 100644
+--- a/apps/patricktree.me/src/components/version-tabs/Version.tsx
++++ b/apps/patricktree.me/src/components/version-tabs/Version.tsx
+@@ -2,7 +2,7 @@
+ 
+ import type React from "react";
+ 
+-import { useVersionTabs } from "#pkg/components/version-tabs/VersionTabsContext.jsx";
++import { useVersionTabs } from "#src/components/version-tabs/VersionTabsContext.tsx";
+ 
+ type VersionProps = {
+   values: readonly string[];
+diff --git a/apps/patricktree.me/src/components/version-tabs/VersionTabs.tsx b/apps/patricktree.me/src/components/version-tabs/VersionTabs.tsx
+index e772eee..10a16b1 100644
+--- a/apps/patricktree.me/src/components/version-tabs/VersionTabs.tsx
++++ b/apps/patricktree.me/src/components/version-tabs/VersionTabs.tsx
+@@ -3,10 +3,10 @@
+ import { styled } from "@pigment-css/react";
+ import React from "react";
+ 
+-import { SEARCH_PARAM_KEY } from "#pkg/components/version-tabs/constants.jsx";
+-import { VersionTabsContext } from "#pkg/components/version-tabs/VersionTabsContext.jsx";
+-import { VersionUrlContext } from "#pkg/components/version-tabs/VersionUrlContext.jsx";
+-import { Button } from "#pkg/elements/Button.jsx";
++import { SEARCH_PARAM_KEY } from "#src/components/version-tabs/constants.tsx";
++import { VersionTabsContext } from "#src/components/version-tabs/VersionTabsContext.tsx";
++import { VersionUrlContext } from "#src/components/version-tabs/VersionUrlContext.tsx";
++import { Button } from "#src/elements/Button.tsx";
+ 
+ type NonEmptyArray<T> = [T, ...T[]];
+ 
+diff --git a/apps/patricktree.me/src/components/version-tabs/index.ts b/apps/patricktree.me/src/components/version-tabs/index.ts
+index 37024de..de8e517 100644
+--- a/apps/patricktree.me/src/components/version-tabs/index.ts
++++ b/apps/patricktree.me/src/components/version-tabs/index.ts
+@@ -1,3 +1,3 @@
+-export { VersionTabs } from "#pkg/components/version-tabs/VersionTabs.jsx";
+-export { Version } from "#pkg/components/version-tabs/Version.jsx";
+-export { VersionUrlContext } from "#pkg/components/version-tabs/VersionUrlContext.jsx";
++export { VersionTabs } from "#src/components/version-tabs/VersionTabs.tsx";
++export { Version } from "#src/components/version-tabs/Version.tsx";
++export { VersionUrlContext } from "#src/components/version-tabs/VersionUrlContext.tsx";
+diff --git a/apps/patricktree.me/src/elements/Button.tsx b/apps/patricktree.me/src/elements/Button.tsx
+index ff75050..887bb60 100644
+--- a/apps/patricktree.me/src/elements/Button.tsx
++++ b/apps/patricktree.me/src/elements/Button.tsx
+@@ -1,7 +1,7 @@
+ import { styled } from "@pigment-css/react";
+ import React from "react";
+ 
+-import { Classes } from "#pkg/constants-browser.js";
++import { Classes } from "#src/constants-browser.ts";
+ 
+ export type ButtonProps = React.ComponentPropsWithoutRef<"button">;
+ 
+diff --git a/apps/patricktree.me/src/elements/IconButton.tsx b/apps/patricktree.me/src/elements/IconButton.tsx
+index 4ad307e..f316d7b 100644
+--- a/apps/patricktree.me/src/elements/IconButton.tsx
++++ b/apps/patricktree.me/src/elements/IconButton.tsx
+@@ -1,6 +1,6 @@
+ import { styled } from "@pigment-css/react";
+ 
+-import { Button } from "#pkg/elements/Button.jsx";
++import { Button } from "#src/elements/Button.tsx";
+ 
+ export const IconButton = styled(Button)`
+   padding-inline: 0;
+diff --git a/apps/patricktree.me/src/elements/Tile.tsx b/apps/patricktree.me/src/elements/Tile.tsx
+index fb0ff01..95500d4 100644
+--- a/apps/patricktree.me/src/elements/Tile.tsx
++++ b/apps/patricktree.me/src/elements/Tile.tsx
+@@ -1,6 +1,6 @@
+ import { styled } from "@pigment-css/react";
+ 
+-import { Anchor } from "#pkg/elements/Anchor.jsx";
++import { Anchor } from "#src/elements/Anchor.tsx";
+ 
+ export const TileAnchor = styled(Anchor)`
+   text-decoration: none;
+diff --git a/apps/patricktree.me/src/elements/index.ts b/apps/patricktree.me/src/elements/index.ts
+index 1a126b4..ee10d9e 100644
+--- a/apps/patricktree.me/src/elements/index.ts
++++ b/apps/patricktree.me/src/elements/index.ts
+@@ -1,6 +1,6 @@
+-export * from "#pkg/elements/Anchor.jsx";
+-export * from "#pkg/elements/Button.jsx";
+-export * from "#pkg/elements/FullBleedWrapper.jsx";
+-export * from "#pkg/elements/IconButton.jsx";
+-export * from "#pkg/elements/Image.jsx";
+-export * from "#pkg/elements/Tile.jsx";
++export * from "#src/elements/Anchor.tsx";
++export * from "#src/elements/Button.tsx";
++export * from "#src/elements/FullBleedWrapper.tsx";
++export * from "#src/elements/IconButton.tsx";
++export * from "#src/elements/Image.tsx";
++export * from "#src/elements/Tile.tsx";
+diff --git a/apps/patricktree.me/src/mdx-components.tsx b/apps/patricktree.me/src/mdx-components.tsx
+index 0d9541d..a1512e2 100644
+--- a/apps/patricktree.me/src/mdx-components.tsx
++++ b/apps/patricktree.me/src/mdx-components.tsx
+@@ -8,10 +8,10 @@ import React from "react";
+ import { CheckCircle, Clipboard } from "react-feather";
+ import invariant from "tiny-invariant";
+ 
+-import { FancyAnchor, type FancyAnchorProps } from "#pkg/components/fancy-anchor/index.js";
+-import { Version, VersionTabs } from "#pkg/components/version-tabs/index.js";
+-import { Classes, ColorTheme, DataAttribute } from "#pkg/constants-browser.js";
+-import { Anchor, type AnchorProps, Button } from "#pkg/elements/index.js";
++import { FancyAnchor, type FancyAnchorProps } from "#src/components/fancy-anchor/index.ts";
++import { Version, VersionTabs } from "#src/components/version-tabs/index.ts";
++import { Classes, ColorTheme, DataAttribute } from "#src/constants-browser.ts";
++import { Anchor, type AnchorProps, Button } from "#src/elements/index.ts";
+ 
+ export function useMDXComponents(components: MDXComponents): MDXComponents {
+   let currentSectionHeadingId = {
+diff --git a/apps/patricktree.me/src/project-assets.ts b/apps/patricktree.me/src/project-assets.ts
+index e2dd5f0..c1c5e51 100644
+--- a/apps/patricktree.me/src/project-assets.ts
++++ b/apps/patricktree.me/src/project-assets.ts
+@@ -1,4 +1,4 @@
+-import createAudiobookFromURLImage from "#pkg/writing/projects/cup-create-an-audiobook-from-a-url.png";
++import createAudiobookFromURLImage from "#src/writing/projects/cup-create-an-audiobook-from-a-url.png";
+ 
+ export const PROJECT_ASSETS = {
+   CREATE_AUDIOBOOK_FROM_URL: {
+diff --git a/apps/patricktree.me/src/utils/next.utils.ts b/apps/patricktree.me/src/utils/next.utils.ts
+index 68c893b..13e5bec 100644
+--- a/apps/patricktree.me/src/utils/next.utils.ts
++++ b/apps/patricktree.me/src/utils/next.utils.ts
+@@ -1,6 +1,6 @@
+ import { usePathname } from "next/navigation.js";
+ 
+-import { config } from "#pkg/config.js";
++import { config } from "#src/config.ts";
+ 
+ export function usePageUrl() {
+   const pathname = usePathname();
+diff --git a/apps/patricktree.me/tsconfig.build.json b/apps/patricktree.me/tsconfig.build.json
+index 5ea2d61..e47b463 100644
+--- a/apps/patricktree.me/tsconfig.build.json
++++ b/apps/patricktree.me/tsconfig.build.json
+@@ -1,12 +1,18 @@
+ {
+   "extends": [
+-    "@patricktree-stack/config-typescript/tsconfig.defaults.json",
+-    "@patricktree-stack/config-typescript/tsconfig.node24.json",
+-    "@patricktree-stack/config-typescript/tsconfig.next.json"
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.bundler.json",
++    "@patricktree-homepage/config-typescript/tsconfig.check-only.json"
+   ],
+   "compilerOptions": {
+-    /* Modules */
+-    "types": ["node", "@types/mdx"]
++    "lib": ["ESNext", "DOM"],
++    "types": ["node", "@types/mdx"],
++    "jsx": "react-jsx",
++    "plugins": [
++      {
++        "name": "next"
++      }
++    ]
+   },
+   "include": [
+     "next-env.d.ts",
+diff --git a/apps/patricktree.me/tsconfig.next.json b/apps/patricktree.me/tsconfig.next.json
+deleted file mode 100644
+index adeba1a..0000000
+--- a/apps/patricktree.me/tsconfig.next.json
++++ /dev/null
+@@ -1,7 +0,0 @@
+-{
+-  "extends": ["./tsconfig.build.json"],
+-  "compilerOptions": {
+-    "strict": false,
+-    "esModuleInterop": true
+-  }
+-}
+diff --git a/knip.ts b/knip.ts
+index bd30467..e903491 100644
+--- a/knip.ts
++++ b/knip.ts
+@@ -12,11 +12,7 @@ const config: KnipConfig = {
+     ".": {
+       /* Zizmor is an external validation tool installed through uvx, not a Node dependency */
+       ignoreBinaries: ["uvx"],
+-      ignoreDependencies: [
+-        "husky",
+-        /* the TypeScript 7 binary is invoked by oxlint-tsgolint, not imported anywhere */
+-        "@typescript/native",
+-      ],
++      ignoreDependencies: ["husky"],
+     },
+     "apps/patricktree.me": {
+       entry: [
+diff --git a/oxfmt.config.ts b/oxfmt.config.ts
+index 884a772..d7fe091 100644
+--- a/oxfmt.config.ts
++++ b/oxfmt.config.ts
+@@ -22,7 +22,7 @@ export default defineConfig({
+       /* create a group for subpath imports = internal dependencies */
+       {
+         groupName: "subpath-imports",
+-        elementNamePattern: ["#pkg/**"],
++        elementNamePattern: ["#src/**"],
+       },
+     ],
+     groups: [
+diff --git a/package.json b/package.json
+index 307c8c8..d58648d 100644
+--- a/package.json
++++ b/package.json
+@@ -21,10 +21,8 @@
+   },
+   "devDependencies": {
+     "@patricktree-stack/config-oxfmt": "workspace:*",
+-    "@patricktree-stack/config-typescript": "workspace:*",
+     "@patricktree-stack/mermaid-check": "workspace:*",
+     "@patricktree-stack/submodule-check": "workspace:*",
+-    "@typescript/native": "catalog:",
+     "del-cli": "^8.0.1",
+     "husky": "^9.1.7",
+     "knip": "^6.41.0",
+@@ -35,14 +33,15 @@
+     "typescript": "catalog:"
+   },
+   "devEngines": {
++    "packageManager": {
++      "name": "pnpm",
++      "version": "12.11.2",
++      "onFail": "download"
++    },
+     "runtime": {
+       "name": "node",
+       "version": "^24.21.0",
+       "onFail": "download"
+     }
+-  },
+-  "engines": {
+-    "pnpm": "12.11.2"
+-  },
+-  "packageManager": "pnpm@12.11.2"
++  }
+ }
+diff --git a/packages/mdx-blog/.agents/skill-state/tooling-guidelines-typescript.md b/packages/mdx-blog/.agents/skill-state/tooling-guidelines-typescript.md
+new file mode 100644
+index 0000000..44c274f
+--- /dev/null
++++ b/packages/mdx-blog/.agents/skill-state/tooling-guidelines-typescript.md
+@@ -0,0 +1,4 @@
++## `ambient-types`: adapted
++
++`lib` includes the DOM, although Node.js scripts are part of this package.
++Why: `src/config.ts` also runs in the browser and reads `window` on purpose.
+diff --git a/packages/mdx-blog/bin/fetch-favicons-for-articles.js b/packages/mdx-blog/bin/fetch-favicons-for-articles.js
+deleted file mode 100755
+index 0ebef70..0000000
+--- a/packages/mdx-blog/bin/fetch-favicons-for-articles.js
++++ /dev/null
+@@ -1,3 +0,0 @@
+-/* this shim is the package's bin entrypoint, its whole job is to load the build output */
+-// oxlint-disable-next-line no-restricted-imports
+-import "../dist/bin/fetch-favicons-for-articles.js";
+diff --git a/packages/mdx-blog/bin/generate-and-store-rss-feed.js b/packages/mdx-blog/bin/generate-and-store-rss-feed.js
+deleted file mode 100755
+index f6db9da..0000000
+--- a/packages/mdx-blog/bin/generate-and-store-rss-feed.js
++++ /dev/null
+@@ -1,3 +0,0 @@
+-/* this shim is the package's bin entrypoint, its whole job is to load the build output */
+-// oxlint-disable-next-line no-restricted-imports
+-import "../dist/bin/generate-and-store-rss-feed.js";
+diff --git a/packages/mdx-blog/bin/generate-css-modules-for-articles.js b/packages/mdx-blog/bin/generate-css-modules-for-articles.js
+deleted file mode 100755
+index 2d423b4..0000000
+--- a/packages/mdx-blog/bin/generate-css-modules-for-articles.js
++++ /dev/null
+@@ -1,3 +0,0 @@
+-/* this shim is the package's bin entrypoint, its whole job is to load the build output */
+-// oxlint-disable-next-line no-restricted-imports
+-import "../dist/bin/generate-css-modules-for-articles.js";
+diff --git a/packages/mdx-blog/package.json b/packages/mdx-blog/package.json
+index 0d8702a..3d98ba8 100644
+--- a/packages/mdx-blog/package.json
++++ b/packages/mdx-blog/package.json
+@@ -2,23 +2,26 @@
+   "name": "@patricktree-homepage/mdx-blog",
+   "private": true,
+   "bin": {
+-    "fetch-favicons-for-articles": "./bin/fetch-favicons-for-articles.js",
+-    "generate-and-store-rss-feed": "./bin/generate-and-store-rss-feed.js",
+-    "generate-css-modules-for-articles": "./bin/generate-css-modules-for-articles.js"
++    "fetch-favicons-for-articles": "./src/bin/fetch-favicons-for-articles.ts",
++    "generate-and-store-rss-feed": "./src/bin/generate-and-store-rss-feed.ts",
++    "generate-css-modules-for-articles": "./src/bin/generate-css-modules-for-articles.ts"
+   },
+   "type": "module",
+   "imports": {
+-    "#pkg/*": "./dist/*"
++    "#src/*": "./src/*"
+   },
+   "exports": {
+     ".": null,
+-    "./*": "./dist/*.js"
++    "./*": {
++      "types": "./types/dist/*.d.ts",
++      "default": "./src/*.ts"
++    }
+   },
+   "scripts": {
+     "build": "turbo run turbo:build",
+     "build:watch": "turbo watch turbo:build",
+-    "clean": "del-cli --dot=true \"dist\" \"*.tsbuildinfo\"",
+-    "internal:compile": "tsc --build ./tsconfig.json",
++    "clean": "del-cli --dot=true \"types/dist\"",
++    "internal:compile": "pnpm run clean && tsc --build ./tsconfig.json",
+     "lint": "turbo run turbo:lint",
+     "lint:fix": "turbo run turbo:lint:fix",
+     "turbo:build": "pnpm run internal:compile",
+@@ -31,13 +34,13 @@
+     "@patricktree-stack/utils-ecma": "workspace:*",
+     "feed": "^6.0.0",
+     "gray-matter": "^4.0.3",
+-    "playwright": "^1.64.0",
++    "playwright": "catalog:playwright",
+     "tiny-invariant": "^1.3.3"
+   },
+   "devDependencies": {
+     "@patricktree-homepage/config-oxlint": "workspace:*",
++    "@patricktree-homepage/config-typescript": "workspace:*",
+     "@types/node": "catalog:",
+-    "@typescript/native": "catalog:",
+     "oxlint": "catalog:",
+     "oxlint-tsgolint": "catalog:",
+     "typescript": "catalog:"
+diff --git a/packages/mdx-blog/src/bin/fetch-favicons-for-articles.ts b/packages/mdx-blog/src/bin/fetch-favicons-for-articles.ts
+old mode 100644
+new mode 100755
+index 6d1ea81..ad6d44f
+--- a/packages/mdx-blog/src/bin/fetch-favicons-for-articles.ts
++++ b/packages/mdx-blog/src/bin/fetch-favicons-for-articles.ts
+@@ -1,3 +1,4 @@
++#!/usr/bin/env node
+ import { fetchFavicons } from "@patricktree-stack/fetch-favicon";
+ import { arrays } from "@patricktree-stack/utils-ecma/array.utils";
+ import { jsonUtil } from "@patricktree-stack/utils-ecma/json.utils";
+@@ -10,7 +11,7 @@ import {
+   schema_listingFrontmatterData,
+ } from "@patricktree-homepage/mdx/schema";
+ 
+-import { PATHS } from "#pkg/constants-server.js";
++import { PATHS } from "#src/constants-server.ts";
+ 
+ async function fetchFaviconsForAllHrefsAndWriteToFile() {
+   const articleDirectories = [
+diff --git a/packages/mdx-blog/src/bin/generate-and-store-rss-feed.ts b/packages/mdx-blog/src/bin/generate-and-store-rss-feed.ts
+old mode 100644
+new mode 100755
+index 622d0f9..d723600
+--- a/packages/mdx-blog/src/bin/generate-and-store-rss-feed.ts
++++ b/packages/mdx-blog/src/bin/generate-and-store-rss-feed.ts
+@@ -1,17 +1,18 @@
++#!/usr/bin/env node
+ import { type Author, Feed } from "feed";
+ import fs from "node:fs";
+ 
+ import type { MDXFile } from "@patricktree-homepage/mdx/schema";
+ 
+-import { config } from "#pkg/config.js";
++import { config } from "#src/config.ts";
+ import {
+   PATHS,
+   getRssFeedJsonPath,
+   getRssFeedXmlPath,
+   RSS_FEED_JSON_SLUG,
+   RSS_FEED_XML_SLUG,
+-} from "#pkg/constants-server.js";
+-import { getAllMarkdownFiles } from "#pkg/mdx.js";
++} from "#src/constants-server.ts";
++import { getAllMarkdownFiles } from "#src/mdx.ts";
+ 
+ const [posts, tidbits] = await Promise.all([
+   getAllMarkdownFiles(PATHS.POSTS),
+diff --git a/packages/mdx-blog/src/bin/generate-css-modules-for-articles.ts b/packages/mdx-blog/src/bin/generate-css-modules-for-articles.ts
+old mode 100644
+new mode 100755
+index 6eab9eb..3084a35
+--- a/packages/mdx-blog/src/bin/generate-css-modules-for-articles.ts
++++ b/packages/mdx-blog/src/bin/generate-css-modules-for-articles.ts
+@@ -1,3 +1,4 @@
++#!/usr/bin/env node
+ import fs from "node:fs";
+ import path from "node:path";
+ import invariant from "tiny-invariant";
+@@ -7,10 +8,10 @@ import {
+   schema_listingFrontmatterData,
+ } from "@patricktree-homepage/mdx/schema";
+ 
+-import { Classes, DataAttribute, ColorTheme, ClassesAliases } from "#pkg/constants-browser.js";
+-import { PATHS } from "#pkg/constants-server.js";
+-import { createFaviconsMapping } from "#pkg/favicons.js";
+-import { parseMDXFileAndCollectHrefs } from "#pkg/mdx.js";
++import { Classes, DataAttribute, ColorTheme, ClassesAliases } from "#src/constants-browser.ts";
++import { PATHS } from "#src/constants-server.ts";
++import { createFaviconsMapping } from "#src/favicons.ts";
++import { parseMDXFileAndCollectHrefs } from "#src/mdx.ts";
+ 
+ /*
+  * Generate .module.css files for every article page containing icons for FancyAnchors.
+diff --git a/packages/mdx-blog/src/favicons.ts b/packages/mdx-blog/src/favicons.ts
+index 86e268b..6400af5 100644
+--- a/packages/mdx-blog/src/favicons.ts
++++ b/packages/mdx-blog/src/favicons.ts
+@@ -3,7 +3,7 @@ import fs from "node:fs";
+ 
+ import type { MDXParseResult } from "@patricktree-homepage/mdx/schema";
+ 
+-import { PATHS } from "#pkg/constants-server.js";
++import { PATHS } from "#src/constants-server.ts";
+ 
+ type IconURLToAssociatedWebsitesMap = {
+   [iconURL in string]?: {
+diff --git a/packages/mdx-blog/tsconfig.build.json b/packages/mdx-blog/tsconfig.build.json
+index e77cf6f..54f3ee5 100644
+--- a/packages/mdx-blog/tsconfig.build.json
++++ b/packages/mdx-blog/tsconfig.build.json
+@@ -1,17 +1,12 @@
+ {
+   "extends": [
+-    "@patricktree-stack/config-typescript/tsconfig.defaults.json",
+-    "@patricktree-stack/config-typescript/tsconfig.node24.json",
+-    "@patricktree-stack/config-typescript/tsconfig.typescript-execution-via-type-stripping.json",
+-    "@patricktree-stack/config-typescript/tsconfig.emit-js-and-declarations.json"
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.emit-declarations.json"
+   ],
+   "compilerOptions": {
+-    /* Modules */
+-    "rewriteRelativeImportExtensions": true,
+-    "rootDir": "./src",
+-
+-    /* Emit */
+-    "outDir": "./dist"
++    "lib": ["ES2024", "DOM"],
++    "types": ["node"]
+   },
+   "include": ["src/**/*"]
+ }
+diff --git a/packages/mdx-blog/turbo.jsonc b/packages/mdx-blog/turbo.jsonc
+index 3a0a65b..ffe24cf 100644
+--- a/packages/mdx-blog/turbo.jsonc
++++ b/packages/mdx-blog/turbo.jsonc
+@@ -1,4 +1,9 @@
+ {
+   "$schema": "../../node_modules/turbo/schema.json",
+   "extends": ["//", "@patricktree-stack/config-turbo-typescript"],
++  "tasks": {
++    "turbo:build": {
++      "outputs": ["types/dist/**"],
++    },
++  },
+ }
+diff --git a/packages/mdx-blog/types/package.json b/packages/mdx-blog/types/package.json
+new file mode 100644
+index 0000000..b1a15cb
+--- /dev/null
++++ b/packages/mdx-blog/types/package.json
+@@ -0,0 +1,6 @@
++{
++  "type": "module",
++  "imports": {
++    "#src/*.ts": "./dist/*.d.ts"
++  }
++}
+diff --git a/packages/mdx/package.json b/packages/mdx/package.json
+index da9d4a2..1e73579 100644
+--- a/packages/mdx/package.json
++++ b/packages/mdx/package.json
+@@ -3,17 +3,19 @@
+   "private": true,
+   "type": "module",
+   "imports": {
+-    "#pkg/*": "./dist/*"
++    "#src/*": "./src/*"
+   },
+   "exports": {
+-    ".": "./dist/index.js",
+-    "./*": "./dist/*.js"
++    "./*": {
++      "types": "./types/dist/*.d.ts",
++      "default": "./src/*.ts"
++    }
+   },
+   "scripts": {
+     "build": "turbo run turbo:build",
+     "build:watch": "turbo watch turbo:build",
+-    "clean": "del-cli --dot=true \"dist\" \"*.tsbuildinfo\"",
+-    "internal:compile": "tsc --build ./tsconfig.json",
++    "clean": "del-cli --dot=true \"types/dist\"",
++    "internal:compile": "pnpm run clean && tsc --build ./tsconfig.json",
+     "lint": "turbo run turbo:lint",
+     "lint:fix": "turbo run turbo:lint:fix",
+     "turbo:build": "pnpm run internal:compile",
+@@ -37,8 +39,8 @@
+   },
+   "devDependencies": {
+     "@patricktree-homepage/config-oxlint": "workspace:*",
++    "@patricktree-homepage/config-typescript": "workspace:*",
+     "@types/node": "catalog:",
+-    "@typescript/native": "catalog:",
+     "oxlint": "catalog:",
+     "oxlint-tsgolint": "catalog:",
+     "typescript": "catalog:"
+diff --git a/packages/mdx/src/mdx.ts b/packages/mdx/src/mdx.ts
+index b6d1da5..809ee1d 100644
+--- a/packages/mdx/src/mdx.ts
++++ b/packages/mdx/src/mdx.ts
+@@ -7,11 +7,11 @@ import remarkGfm from "remark-gfm";
+ import { VFile } from "vfile";
+ import { matter } from "vfile-matter";
+ 
+-import { refractor } from "#pkg/prism/refractor.js";
+-import { createCollectAndAugmentHeadingsPlugin } from "#pkg/rehype-plugins.js";
+-import { createCollectHrefsFromJsxElementsPlugin } from "#pkg/remark-plugins.js";
+-import type { Heading, MDXParseResult } from "#pkg/schema.js";
+-import { schema_frontmatterData } from "#pkg/schema.js";
++import { refractor } from "#src/prism/refractor.ts";
++import { createCollectAndAugmentHeadingsPlugin } from "#src/rehype-plugins.ts";
++import { createCollectHrefsFromJsxElementsPlugin } from "#src/remark-plugins.ts";
++import type { Heading, MDXParseResult } from "#src/schema.ts";
++import { schema_frontmatterData } from "#src/schema.ts";
+ 
+ /* `rehype-prism-plus` declares a wider plugin type than the transformer it actually returns */
+ // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+diff --git a/packages/mdx/src/prism/refractor.ts b/packages/mdx/src/prism/refractor.ts
+index 02012dc..4037b08 100644
+--- a/packages/mdx/src/prism/refractor.ts
++++ b/packages/mdx/src/prism/refractor.ts
+@@ -1,7 +1,7 @@
+ import { refractor } from "refractor/all";
+ 
+-import { jsonc } from "#pkg/prism/lang-jsonc.js";
+-import { prisma } from "#pkg/prism/lang-prisma.js";
++import { jsonc } from "#src/prism/lang-jsonc.ts";
++import { prisma } from "#src/prism/lang-prisma.ts";
+ 
+ refractor.register(jsonc);
+ refractor.register(prisma);
+diff --git a/packages/mdx/src/rehype-plugins.ts b/packages/mdx/src/rehype-plugins.ts
+index 112b9de..f56f1dd 100644
+--- a/packages/mdx/src/rehype-plugins.ts
++++ b/packages/mdx/src/rehype-plugins.ts
+@@ -2,7 +2,7 @@ import { urlUtils } from "@patricktree-stack/utils-ecma/url.utils";
+ import type { ElementContent, Root } from "hast";
+ import { visit } from "unist-util-visit";
+ 
+-import type { Heading, HeadingLevel } from "#pkg/schema.js";
++import type { Heading, HeadingLevel } from "#src/schema.ts";
+ 
+ export function createCollectAndAugmentHeadingsPlugin({ headings }: { headings: Heading[] }) {
+   return function myRehypePluginToIncreaseHeadings() {
+diff --git a/packages/mdx/tsconfig.build.json b/packages/mdx/tsconfig.build.json
+index e77cf6f..06ab433 100644
+--- a/packages/mdx/tsconfig.build.json
++++ b/packages/mdx/tsconfig.build.json
+@@ -1,17 +1,12 @@
+ {
+   "extends": [
+-    "@patricktree-stack/config-typescript/tsconfig.defaults.json",
+-    "@patricktree-stack/config-typescript/tsconfig.node24.json",
+-    "@patricktree-stack/config-typescript/tsconfig.typescript-execution-via-type-stripping.json",
+-    "@patricktree-stack/config-typescript/tsconfig.emit-js-and-declarations.json"
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.emit-declarations.json"
+   ],
+   "compilerOptions": {
+-    /* Modules */
+-    "rewriteRelativeImportExtensions": true,
+-    "rootDir": "./src",
+-
+-    /* Emit */
+-    "outDir": "./dist"
++    "lib": ["ES2024"],
++    "types": ["node"]
+   },
+   "include": ["src/**/*"]
+ }
+diff --git a/packages/mdx/turbo.jsonc b/packages/mdx/turbo.jsonc
+index 3a0a65b..ffe24cf 100644
+--- a/packages/mdx/turbo.jsonc
++++ b/packages/mdx/turbo.jsonc
+@@ -1,4 +1,9 @@
+ {
+   "$schema": "../../node_modules/turbo/schema.json",
+   "extends": ["//", "@patricktree-stack/config-turbo-typescript"],
++  "tasks": {
++    "turbo:build": {
++      "outputs": ["types/dist/**"],
++    },
++  },
+ }
+diff --git a/packages/mdx/types/package.json b/packages/mdx/types/package.json
+new file mode 100644
+index 0000000..b1a15cb
+--- /dev/null
++++ b/packages/mdx/types/package.json
+@@ -0,0 +1,6 @@
++{
++  "type": "module",
++  "imports": {
++    "#src/*.ts": "./dist/*.d.ts"
++  }
++}
+diff --git a/packages/ui-utils/package.json b/packages/ui-utils/package.json
+index 368d8cd..cfcdc9e 100644
+--- a/packages/ui-utils/package.json
++++ b/packages/ui-utils/package.json
+@@ -3,17 +3,19 @@
+   "private": true,
+   "type": "module",
+   "imports": {
+-    "#pkg/*": "./dist/*"
++    "#src/*": "./src/*"
+   },
+   "exports": {
+-    ".": "./dist/index.js",
+-    "./*": "./dist/*.js"
++    "./*": {
++      "types": "./types/dist/*.d.ts",
++      "default": "./src/*.ts"
++    }
+   },
+   "scripts": {
+     "build": "turbo run turbo:build",
+     "build:watch": "turbo watch turbo:build",
+-    "clean": "del-cli --dot=true \"dist\" \"*.tsbuildinfo\"",
+-    "internal:compile": "tsc --build ./tsconfig.json",
++    "clean": "del-cli --dot=true \"types/dist\"",
++    "internal:compile": "pnpm run clean && tsc --build ./tsconfig.json",
+     "lint": "turbo run turbo:lint",
+     "lint:fix": "turbo run turbo:lint:fix",
+     "turbo:build": "pnpm run internal:compile",
+@@ -25,7 +27,7 @@
+   },
+   "devDependencies": {
+     "@patricktree-homepage/config-oxlint": "workspace:*",
+-    "@typescript/native": "catalog:",
++    "@patricktree-homepage/config-typescript": "workspace:*",
+     "oxlint": "catalog:",
+     "oxlint-tsgolint": "catalog:",
+     "typescript": "catalog:"
+diff --git a/packages/ui-utils/tsconfig.build.json b/packages/ui-utils/tsconfig.build.json
+index 6c1c5ff..bcf72a4 100644
+--- a/packages/ui-utils/tsconfig.build.json
++++ b/packages/ui-utils/tsconfig.build.json
+@@ -1,18 +1,13 @@
+ {
+   "extends": [
+-    "@patricktree-stack/config-typescript/tsconfig.defaults.json",
+-    "@patricktree-stack/config-typescript/tsconfig.typescript-execution-via-type-stripping.json",
+-    "@patricktree-stack/config-typescript/tsconfig.emit-js-and-declarations.json"
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.emit-declarations.json"
+   ],
+   "compilerOptions": {
+-    /* Modules */
+-    "rewriteRelativeImportExtensions": true,
+-    "lib": ["dom", "dom.iterable", "es2019"],
+-    "target": "ES2019",
+-    "rootDir": "./src",
+-
+-    /* Emit */
+-    "outDir": "./dist"
++    "target": "ES2022",
++    "lib": ["ES2022", "DOM"],
++    "types": []
+   },
+   "include": ["src/**/*"]
+ }
+diff --git a/packages/ui-utils/turbo.jsonc b/packages/ui-utils/turbo.jsonc
+index 3a0a65b..ffe24cf 100644
+--- a/packages/ui-utils/turbo.jsonc
++++ b/packages/ui-utils/turbo.jsonc
+@@ -1,4 +1,9 @@
+ {
+   "$schema": "../../node_modules/turbo/schema.json",
+   "extends": ["//", "@patricktree-stack/config-turbo-typescript"],
++  "tasks": {
++    "turbo:build": {
++      "outputs": ["types/dist/**"],
++    },
++  },
+ }
+diff --git a/packages/ui-utils/types/package.json b/packages/ui-utils/types/package.json
+new file mode 100644
+index 0000000..b1a15cb
+--- /dev/null
++++ b/packages/ui-utils/types/package.json
+@@ -0,0 +1,6 @@
++{
++  "type": "module",
++  "imports": {
++    "#src/*.ts": "./dist/*.d.ts"
++  }
++}
+diff --git a/platform/config-typescript/package.json b/platform/config-typescript/package.json
+new file mode 100644
+index 0000000..d8e98dd
+--- /dev/null
++++ b/platform/config-typescript/package.json
+@@ -0,0 +1,4 @@
++{
++  "name": "@patricktree-homepage/config-typescript",
++  "private": true
++}
+diff --git a/platform/config-typescript/tsconfig.base.json b/platform/config-typescript/tsconfig.base.json
+new file mode 100644
+index 0000000..dc40960
+--- /dev/null
++++ b/platform/config-typescript/tsconfig.base.json
+@@ -0,0 +1,13 @@
++{
++  "compilerOptions": {
++    "allowUnreachableCode": false,
++    "exactOptionalPropertyTypes": true,
++    "noFallthroughCasesInSwitch": true,
++    "noImplicitOverride": true,
++    "noPropertyAccessFromIndexSignature": true,
++    "noUncheckedIndexedAccess": true,
++    "erasableSyntaxOnly": true,
++    "verbatimModuleSyntax": true,
++    "skipLibCheck": true
++  }
++}
+diff --git a/platform/config-typescript/tsconfig.bundler.json b/platform/config-typescript/tsconfig.bundler.json
+new file mode 100644
+index 0000000..106c644
+--- /dev/null
++++ b/platform/config-typescript/tsconfig.bundler.json
+@@ -0,0 +1,6 @@
++{
++  "compilerOptions": {
++    "module": "Preserve",
++    "target": "ES2022"
++  }
++}
+diff --git a/platform/config-typescript/tsconfig.check-only.json b/platform/config-typescript/tsconfig.check-only.json
+new file mode 100644
+index 0000000..fcf3b8c
+--- /dev/null
++++ b/platform/config-typescript/tsconfig.check-only.json
+@@ -0,0 +1,7 @@
++{
++  "compilerOptions": {
++    "noEmit": true,
++    "incremental": true,
++    "allowImportingTsExtensions": true
++  }
++}
+diff --git a/platform/config-typescript/tsconfig.emit-declarations.json b/platform/config-typescript/tsconfig.emit-declarations.json
+new file mode 100644
+index 0000000..173f88a
+--- /dev/null
++++ b/platform/config-typescript/tsconfig.emit-declarations.json
+@@ -0,0 +1,11 @@
++{
++  "compilerOptions": {
++    "composite": true,
++    "declarationMap": true,
++    "emitDeclarationOnly": true,
++    "allowImportingTsExtensions": true,
++    "rootDir": "${configDir}/src",
++    "outDir": "${configDir}/types/dist",
++    "tsBuildInfoFile": "${configDir}/types/dist/.tsbuildinfo"
++  }
++}
+diff --git a/platform/config-typescript/tsconfig.node.json b/platform/config-typescript/tsconfig.node.json
+new file mode 100644
+index 0000000..2480f30
+--- /dev/null
++++ b/platform/config-typescript/tsconfig.node.json
+@@ -0,0 +1,6 @@
++{
++  "compilerOptions": {
++    "module": "Node20",
++    "target": "ES2024"
++  }
++}
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+index 82b0bcb..3331371 100644
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -19,15 +19,11 @@ packages:
+   - .patricktree-stack/tooling/mermaid-check
+   - .patricktree-stack/tooling/submodule-check
+ 
+-allowBuilds:
+-  "@vercel/speed-insights": true
+-  sharp: true
+-  unrs-resolver: true
+-
+ catalog:
+   "@pigment-css/nextjs-plugin": ^0.0.31
+   "@types/node": ^24.19.2
+-  "@typescript/native": "npm:typescript@^7.0.2"
++  # only the packages in .patricktree-stack still ask for this alias, our own packages use "typescript"
++  "@typescript/native": "npm:typescript@^7.1.0"
+   oxfmt: ^0.72.0
+   # oxlint >=1.75 requires the renumbered oxlint-tsgolint 7.x line (it tracks the TypeScript version)
+   oxlint: ^1.87.0
+@@ -38,10 +34,15 @@ catalog:
+   stylelint-config-recess-order: ^7.8.0
+   stylelint-config-standard: ^40.0.0
+   stylelint-order: ^8.1.2
+-  typescript: "npm:@typescript/typescript6@^6.0.2"
++  typescript: ^7.1.0
+   vite: ^8.3.4
+   vitest: ^5.0.3
+ 
++catalogs:
++  playwright:
++    "@playwright/test": ^1.64.0
++    playwright: ^1.64.0
++
+ packageExtensions:
+   eslint-plugin-react-you-might-not-need-an-effect@1.0.2:
+     # "eslint-plugin-react-you-might-not-need-an-effect" defines eslint as peer dependency, but that is not required when used by oxlint --> make it optional
+@@ -58,6 +59,10 @@ dedupePeerDependents: false
+ # enforce specific Node.js and pnpm version (https://pnpm.io/npmrc#engine-strict)
+ engineStrict: true
+ 
++# refuse versions with weaker publishing evidence than earlier ones (https://pnpm.io/settings#trustpolicy)
++trustPolicy: no-downgrade
++trustPolicyIgnoreAfter: 43200 # 30 days, in minutes
++
+ # disable update notifier (https://pnpm.io/npmrc#update-notifier)
+ updateNotifier: false
+ 
+diff --git a/test/e2e-test/package.json b/test/e2e-test/package.json
+index 703bacb..5871e27 100644
+--- a/test/e2e-test/package.json
++++ b/test/e2e-test/package.json
+@@ -2,13 +2,10 @@
+   "name": "@patricktree-homepage/e2e-test",
+   "private": true,
+   "type": "module",
+-  "imports": {
+-    "#pkg/*": "./dist/*"
+-  },
+   "scripts": {
+     "build": "turbo run turbo:build",
+     "build:watch": "turbo watch turbo:build",
+-    "clean": "del-cli --dot=true \"dist\" \"*.tsbuildinfo\"",
++    "clean": "del-cli --dot=true \"*.tsbuildinfo\"",
+     "e2e-test": "playwright test --config ./src/playwright.config.ts",
+     "internal:compile": "tsc --build ./tsconfig.json",
+     "lint": "turbo run turbo:lint",
+@@ -22,9 +19,9 @@
+   },
+   "devDependencies": {
+     "@patricktree-homepage/config-oxlint": "workspace:*",
+-    "@playwright/test": "^1.64.0",
++    "@patricktree-homepage/config-typescript": "workspace:*",
++    "@playwright/test": "catalog:playwright",
+     "@types/node": "catalog:",
+-    "@typescript/native": "catalog:",
+     "oxlint": "catalog:",
+     "oxlint-tsgolint": "catalog:",
+     "typescript": "catalog:"
+diff --git a/test/e2e-test/tsconfig.build.json b/test/e2e-test/tsconfig.build.json
+deleted file mode 100644
+index efd62f3..0000000
+--- a/test/e2e-test/tsconfig.build.json
++++ /dev/null
+@@ -1,16 +0,0 @@
+-{
+-  "extends": [
+-    "@patricktree-stack/config-typescript/tsconfig.defaults.json",
+-    "@patricktree-stack/config-typescript/tsconfig.node24.json",
+-    "@patricktree-stack/config-typescript/tsconfig.typescript-execution-via-type-stripping.json",
+-    "@patricktree-stack/config-typescript/tsconfig.composite-emit-declaration-only.json"
+-  ],
+-  "compilerOptions": {
+-    /* Modules */
+-    "rootDir": "./src",
+-
+-    /* Emit */
+-    "outDir": "./dist"
+-  },
+-  "include": ["src/**/*"]
+-}
+diff --git a/test/e2e-test/tsconfig.json b/test/e2e-test/tsconfig.json
+index 066cff5..111711a 100644
+--- a/test/e2e-test/tsconfig.json
++++ b/test/e2e-test/tsconfig.json
+@@ -2,7 +2,7 @@
+   "files": [],
+   "references": [
+     {
+-      "path": "./tsconfig.build.json"
++      "path": "./tsconfig.tests.json"
+     }
+   ]
+ }
+diff --git a/test/e2e-test/tsconfig.tests.json b/test/e2e-test/tsconfig.tests.json
+new file mode 100644
+index 0000000..b4910ac
+--- /dev/null
++++ b/test/e2e-test/tsconfig.tests.json
+@@ -0,0 +1,12 @@
++{
++  "extends": [
++    "@patricktree-homepage/config-typescript/tsconfig.base.json",
++    "@patricktree-homepage/config-typescript/tsconfig.node.json",
++    "@patricktree-homepage/config-typescript/tsconfig.check-only.json"
++  ],
++  "compilerOptions": {
++    "lib": ["ES2024", "DOM"],
++    "types": ["node"]
++  },
++  "include": ["src/**/*"]
++}
