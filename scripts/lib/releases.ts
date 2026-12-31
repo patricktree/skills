@@ -6,10 +6,6 @@ import { toolingSkillsFolder, type Frontmatter } from "./tooling-skills.ts";
 /** A release's own name for a skill's archive, with its content. */
 export type Archive = { file: string; skill: Frontmatter; bytes: Buffer };
 
-export function releaseTag({ name, version }: Frontmatter): string {
-  return `${name}/v${version}`;
-}
-
 /**
  * Packs a skill's folder as of the last commit, with `SKILL.md` at the root of the archive. The same
  * content always gives the same archive, so the time is fixed.

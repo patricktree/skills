@@ -25,7 +25,7 @@ export type Frontmatter = { name: string; description: string; version: string }
 export function readToolingSkills(root: string): { skills: ToolingSkill[]; problems: Problem[] } {
   const skills: ToolingSkill[] = [];
   const problems: Problem[] = [];
-  for (const folder of folders(path.join(root, toolingSkillsFolder))) {
+  for (const folder of readFolders(path.join(root, toolingSkillsFolder))) {
     const file = `${toolingSkillsFolder}/${folder}/SKILL.md`;
     if (!fs.existsSync(path.join(root, file))) {
       problems.push({ subject: folder, reason: `${file} does not exist` });
@@ -50,7 +50,8 @@ function readChangelogFile(file: string): ChangelogEntry[] | undefined {
   return fs.existsSync(file) ? readChangelog(fs.readFileSync(file, "utf8")) : undefined;
 }
 
-function folders(parent: string): string[] {
+/** The names of the folders directly in `parent`, sorted. None if `parent` does not exist. */
+export function readFolders(parent: string): string[] {
   if (!fs.existsSync(parent)) {
     return [];
   }
@@ -65,7 +66,7 @@ function isComplete(fields: Partial<Frontmatter>): fields is Frontmatter {
   return fields.name !== undefined && fields.description !== undefined && fields.version !== undefined;
 }
 
-/** Reads only what `generate` needs from the frontmatter. */
+/** Reads the fields that the scripts use. Each one that is missing or unusable gives a reason. */
 function readFrontmatter(text: string): { fields: Partial<Frontmatter>; reasons: string[] } {
   const yaml = /^---\r?\n(.*?)\r?\n---\r?\n/s.exec(text)?.[1];
   if (yaml === undefined) {

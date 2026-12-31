@@ -63,8 +63,13 @@ test("check-installation reports a missing changelog", (t) => {
   assert.equal(output, "first: the skills CLI does not install CHANGELOG.md\n");
 });
 
-test("check-installation reports that the CLI finds no skill at all", (t) => {
-  const { exitCode, output } = checkInstallation(t, { "skills/tooling/first/SKILL.md": "# No frontmatter\n" });
+test("check-installation reports only the failure of the CLI when it finds no skill at all", (t) => {
+  const { exitCode, output } = checkInstallation(t, {
+    "skills/tooling/first/SKILL.md": "# No frontmatter\n",
+    "skills/tooling/second/SKILL.md": "# No frontmatter\n",
+  });
   assert.equal(exitCode, 1);
+  assert.match(output, /^skills CLI: installation failed\n/);
   assert.match(output, /No valid skills found/);
+  assert.doesNotMatch(output, /does not install/);
 });
