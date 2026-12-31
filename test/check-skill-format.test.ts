@@ -110,6 +110,38 @@ test('check reports each guideline without a "Do"', (t) => {
   ]);
 });
 
+test('check reports each guideline with an empty "Do"', (t) => {
+  const guidelines = `### \`nothing\`: Nothing
+
+**Do:**
+
+### \`next-part\`: Next part
+
+**Do:**
+
+**Avoid:** it.
+
+### \`no-reason\`: Only code
+
+**Do:**
+
+\`\`\`json
+{}
+\`\`\`
+
+### \`list\`: A list below
+
+**Do:**
+
+- This.
+`;
+  assert.deepEqual(check(t, { guidelines }), [
+    'tooling-guidelines-example: the "**Do:**" of the guideline `nothing` has no text',
+    'tooling-guidelines-example: the "**Do:**" of the guideline `next-part` has no text',
+    'tooling-guidelines-example: the "**Do:**" of the guideline `no-reason` has no text',
+  ]);
+});
+
 test('check reports a skill without the section "Guidelines"', (t) => {
   assert.deepEqual(check(t, {}, (text) => text.replace("## Guidelines", "## Advice")), [
     'tooling-guidelines-example: SKILL.md has no section "## Guidelines"',
