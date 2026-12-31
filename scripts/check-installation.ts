@@ -16,18 +16,18 @@ const expectedSkills = readFolders(source);
 if (expectedSkills.length > 0) {
   const temporaryFolder = fs.mkdtempSync(path.join(os.tmpdir(), "tooling-skills-installation-"));
   try {
-    reportProblems(compare(install(temporaryFolder)));
+    const home = path.join(temporaryFolder, "home");
+    const project = path.join(temporaryFolder, "project");
+    fs.mkdirSync(home);
+    fs.mkdirSync(project);
+    const problems = install(home, project);
+    reportProblems(problems.length > 0 ? problems : compare(path.join(project, ".agents/skills")));
   } finally {
     fs.rmSync(temporaryFolder, { recursive: true, force: true });
   }
 }
 
-/** Returns the folder with the installed skills. */
-function install(temporaryFolder: string): string {
-  const home = path.join(temporaryFolder, "home");
-  const project = path.join(temporaryFolder, "project");
-  fs.mkdirSync(home);
-  fs.mkdirSync(project);
+function install(home: string, project: string): Problem[] {
   const cli = path.join(import.meta.dirname, "../node_modules/.bin/skills");
   const { status, stdout, stderr, error } = spawnSync(
     cli,
@@ -35,10 +35,9 @@ function install(temporaryFolder: string): string {
     // An empty home folder keeps the settings and global skills of this machine out.
     { cwd: project, encoding: "utf8", env: { ...process.env, HOME: home, CI: "1", DISABLE_TELEMETRY: "1" } },
   );
-  if (status !== 0) {
-    reportProblems([{ subject: "skills CLI", reason: `installation failed\n${error ?? stdout + stderr}` }]);
-  }
-  return path.join(project, ".agents/skills");
+  return status === 0
+    ? []
+    : [{ subject: "skills CLI", reason: `installation failed\n${error ?? stdout + stderr}` }];
 }
 
 function compare(installed: string): Problem[] {
