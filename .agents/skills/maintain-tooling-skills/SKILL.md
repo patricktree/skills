@@ -9,7 +9,7 @@ metadata:
 
 Merging a pull request releases every new version in it, and a release is never changed afterwards. So each pull request is complete: the change, its version and its changelog entry. [`GLOSSARY.md`](../../../GLOSSARY.md) defines the terms used here.
 
-This repository is public. Describe what you learned in a private repository in general terms, without its name, paths, links or code.
+This repository is public, including its issues and pull requests. If a change comes from work in a private repository, explain the problem so that it makes sense on its own, and never mention that repository's name, file paths, links or code.
 
 Every change goes through the four steps below. Two kinds need more:
 
