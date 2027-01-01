@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
+
 import { readChangelog, type ChangelogEntry } from "./changelog.ts";
 import type { Problem } from "./problem.ts";
 
@@ -59,11 +60,13 @@ export function readFolders(parent: string): string[] {
     .readdirSync(parent, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-    .sort();
+    .toSorted();
 }
 
 function isComplete(fields: Partial<Frontmatter>): fields is Frontmatter {
-  return fields.name !== undefined && fields.description !== undefined && fields.version !== undefined;
+  return (
+    fields.name !== undefined && fields.description !== undefined && fields.version !== undefined
+  );
 }
 
 /** Reads the fields that the scripts use. Each one that is missing or unusable gives a reason. */
@@ -83,7 +86,11 @@ function readFrontmatter(text: string): { fields: Partial<Frontmatter>; reasons:
 
   const fields: Partial<Frontmatter> = {};
   const reasons: string[] = [];
-  const values = { name: parsed?.name, description: parsed?.description, version: parsed?.metadata?.version };
+  const values = {
+    name: parsed?.name,
+    description: parsed?.description,
+    version: parsed?.metadata?.version,
+  };
   for (const field of ["name", "description", "version"] as const) {
     const value: unknown = values[field];
     if (typeof value === "string" && value !== "") {

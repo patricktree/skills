@@ -1,6 +1,6 @@
-import { checkGeneratedFiles } from "./checks/generated-files.ts";
 import { checkChangelog } from "./checks/changelog.ts";
 import { checkFrontmatter } from "./checks/frontmatter.ts";
+import { checkGeneratedFiles } from "./checks/generated-files.ts";
 import { checkGuidelines } from "./checks/guidelines.ts";
 import { checkReleases } from "./checks/releases.ts";
 import { reportProblems } from "./lib/problem.ts";

@@ -17,8 +17,8 @@ const guidelineHeading = new RegExp(`^### \`(${guidelineId})\`: \\S`);
 const startsWithId = new RegExp(`^\`${guidelineId}\``);
 
 /**
- * Reads the guidelines from the text of a `SKILL.md`. They are everything after "## Guidelines", so each
- * heading there has to belong to a guideline.
+ * Reads the guidelines from the text of a `SKILL.md`. They are everything after "## Guidelines", so
+ * each heading there has to belong to a guideline.
  */
 export function readGuidelines(text: string): Guidelines | undefined {
   const sections = readSections(text);

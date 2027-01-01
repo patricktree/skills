@@ -21,7 +21,9 @@ function findReasons(version: string, text: string): string[] {
   const { major, minor, patch } = groupTitles;
   return readChangeGroups(text).flatMap(({ heading, level, changes }) => {
     if (level === undefined) {
-      return [`"${heading}" in the changelog entry for ${version} is not "${major}", "${minor}" or "${patch}"`];
+      return [
+        `"${heading}" in the changelog entry for ${version} is not "${major}", "${minor}" or "${patch}"`,
+      ];
     }
     if (level !== "major") {
       return [];
