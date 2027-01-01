@@ -26,7 +26,7 @@ function readVersions(root: string, skill: string, ...filter: string[]): string[
       const version = parseVersion(text);
       return version === undefined ? [] : [{ text, version }];
     })
-    .sort((a, b) => compareVersions(b.version, a.version))
+    .toSorted((a, b) => compareVersions(b.version, a.version))
     .map(({ text }) => text);
 }
 
@@ -36,7 +36,7 @@ export function readChangedFiles(root: string, skill: string, version: string): 
   const changed = git(root, "diff", "--name-only", "--no-renames", "-z", tagRef(skill, version), "--", folder);
   const untracked = git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", folder);
   const files = (changed + untracked).split("\0").filter((file) => file !== "");
-  return [...new Set(files)].map((file) => file.slice(folder.length + 1)).sort();
+  return [...new Set(files)].map((file) => file.slice(folder.length + 1)).toSorted();
 }
 
 export function readReleasedSkillFile(root: string, skill: string, version: string): string {

@@ -11,6 +11,8 @@ export function checkFrontmatter(skills: ToolingSkill[]): Problem[] {
     if (name !== undefined && name !== folder) {
       reasons.push(`\`name\` in the frontmatter is \`${name}\`, not the name of the folder`);
     }
+    // The limit counts characters as Unicode code points.
+    // oxlint-disable-next-line typescript/no-misused-spread
     const length = [...(description ?? "")].length;
     if (length > maximumDescriptionLength) {
       reasons.push(

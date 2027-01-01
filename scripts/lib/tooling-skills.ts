@@ -59,7 +59,7 @@ export function readFolders(parent: string): string[] {
     .readdirSync(parent, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-    .sort();
+    .toSorted();
 }
 
 function isComplete(fields: Partial<Frontmatter>): fields is Frontmatter {

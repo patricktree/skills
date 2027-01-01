@@ -51,7 +51,7 @@ export function createRepository(t: TestContext, files: Record<string, string>):
         .split("\n")
         .filter((line) => line !== "")
         .map((line) => line.slice(3))
-        .sort(),
+        .toSorted(),
     run(command, environment = {}) {
       const result = spawnSync(process.execPath, [path.join(scripts, `${command}.ts`)], {
         cwd: root,

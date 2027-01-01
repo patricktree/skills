@@ -46,7 +46,7 @@ export function readChangeGroups(text: string): ChangeGroup[] {
       change = undefined;
     }
     if (heading !== undefined && heading.depth <= 3) {
-      const level = levels.find((level) => groupTitles[level] === heading.title);
+      const level = levels.find((candidate) => groupTitles[candidate] === heading.title);
       group = { heading: heading.heading, level, isEmpty: true, changes: [] };
       if (heading.depth === 3) {
         groups.push(group);

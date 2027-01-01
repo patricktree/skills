@@ -52,7 +52,7 @@ test("build-releases gives every version an index of all skills that links to it
     ["second/v2.1.0", "second%2Fv2.1.0"],
   ]) {
     const assets = `dist/releases/${release}/assets`;
-    assert.deepEqual(fs.readdirSync(repository.path(assets)).sort(), ["first.tar.gz", "index.json", "second.tar.gz"]);
+    assert.deepEqual(fs.readdirSync(repository.path(assets)).toSorted(), ["first.tar.gz", "index.json", "second.tar.gz"]);
     assert.deepEqual(JSON.parse(repository.read(`${assets}/index.json`)), {
       $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
       skills: [
@@ -88,7 +88,7 @@ test("build-releases packs the committed files of a skill, always into the same 
 
   assert.equal(sha256(repository.path(archive)), digest);
   assert.deepEqual(
-    tar("-tzf", repository.path(archive)).split("\n").filter((entry) => entry !== "" && !entry.endsWith("/")).sort(),
+    tar("-tzf", repository.path(archive)).split("\n").filter((entry) => entry !== "" && !entry.endsWith("/")).toSorted(),
     ["CHANGELOG.md", "SKILL.md", "references/more.md"],
   );
   assert.equal(tar("-xzOf", repository.path(archive), "references/more.md"), "More.\n");

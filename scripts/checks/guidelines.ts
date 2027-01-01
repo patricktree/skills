@@ -20,11 +20,11 @@ function findReasons(text: string): string[] {
     ...malformed.map(({ heading }) => `the heading "${heading}" does not have the form "### \`<id>\`: <Title>"`),
     ...[...repeatedIds].map((id) => `the guideline ID \`${id}\` is used more than once`),
     ...guidelines.flatMap(({ id, lines }) => {
-      const text = readDo(lines);
-      if (text === undefined) {
+      const advice = readDo(lines);
+      if (advice === undefined) {
         return [`the guideline \`${id}\` has no "**Do:**"`];
       }
-      return text === "" ? [`the "**Do:**" of the guideline \`${id}\` has no text`] : [];
+      return advice === "" ? [`the "**Do:**" of the guideline \`${id}\` has no text`] : [];
     }),
   ];
 }

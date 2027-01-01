@@ -57,9 +57,9 @@ function compare(installed: string): Problem[] {
   ];
 }
 
-function compareFiles(source: string, installed: string): string[] {
-  const sourceFiles = readFiles(source);
-  const installedFiles = readFiles(installed);
+function compareFiles(sourceFolder: string, installedFolder: string): string[] {
+  const sourceFiles = readFiles(sourceFolder);
+  const installedFiles = readFiles(installedFolder);
   const expectedFiles = [...new Set([...skillFiles, ...sourceFiles])];
   return [
     ...expectedFiles
@@ -70,7 +70,7 @@ function compareFiles(source: string, installed: string): string[] {
       .map((file) => `the skills CLI installs the unexpected file ${file}`),
     ...installedFiles
       .filter((file) => sourceFiles.includes(file))
-      .filter((file) => !fs.readFileSync(path.join(source, file)).equals(fs.readFileSync(path.join(installed, file))))
+      .filter((file) => !fs.readFileSync(path.join(sourceFolder, file)).equals(fs.readFileSync(path.join(installedFolder, file))))
       .map((file) => `the skills CLI changes ${file}`),
   ];
 }
@@ -80,5 +80,5 @@ function readFiles(folder: string): string[] {
     .readdirSync(folder, { recursive: true, withFileTypes: true })
     .filter((entry) => !entry.isDirectory())
     .map((entry) => path.relative(folder, path.join(entry.parentPath, entry.name)))
-    .sort();
+    .toSorted();
 }
