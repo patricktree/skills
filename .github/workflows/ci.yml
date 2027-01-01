@@ -24,8 +24,4 @@ jobs:
         run: npm install --global "pnpm@$(jq --exit-status --raw-output .devEngines.packageManager.version "$GITHUB_WORKSPACE/package.json")"
       # Also installs Node.js as pinned in package.json.
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm check
-      - run: pnpm check-installation
-      - run: pnpm build-releases
+      - run: pnpm validate
