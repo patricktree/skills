@@ -35,7 +35,10 @@ export type Kind = (typeof kinds)[number];
 const startsWithId = new RegExp(`^[-*+]\\s+(?:\\*\\*)?\`(${guidelineId})\``);
 const startsWithIdAndKind = new RegExp(`^[-*+]\\s+\\*\\*\`${guidelineId}\`: ([a-z]+)\\.\\*\\*`);
 
-/** Reads the groups in the text of one changelog entry. A group ends at the next heading that is not a subheading. */
+/**
+ * Reads the groups in the text of one changelog entry. A group ends at the next heading that is not
+ * a subheading.
+ */
 export function readChangeGroups(text: string): ChangeGroup[] {
   const groups: ChangeGroup[] = [];
   let group: ChangeGroup | undefined;
@@ -46,7 +49,7 @@ export function readChangeGroups(text: string): ChangeGroup[] {
       change = undefined;
     }
     if (heading !== undefined && heading.depth <= 3) {
-      const level = levels.find((level) => groupTitles[level] === heading.title);
+      const level = levels.find((candidate) => groupTitles[candidate] === heading.title);
       group = { heading: heading.heading, level, isEmpty: true, changes: [] };
       if (heading.depth === 3) {
         groups.push(group);

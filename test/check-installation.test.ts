@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
+
 import { createRepository, skillFile } from "./temporary-repository.ts";
 
 // Runs the real skills CLI, which needs no network for a local folder.
-function checkInstallation(t: TestContext, files: Record<string, string>): { exitCode: number | null; output: string } {
+function checkInstallation(
+  t: TestContext,
+  files: Record<string, string>,
+): { exitCode: number | null; output: string } {
   const repository = createRepository(t, files);
   const result = repository.run("check-installation");
   assert.deepEqual(repository.changedFiles(), []);
@@ -30,7 +34,12 @@ test("check-installation passes without tooling skills", (t) => {
 for (const [problem, files, expected] of [
   [
     "a skill that the CLI does not offer",
-    { "skills/tooling/second/SKILL.md": skillFile({ name: "second" }).replace("metadata:", "metadata:\n  internal: true") },
+    {
+      "skills/tooling/second/SKILL.md": skillFile({ name: "second" }).replace(
+        "metadata:",
+        "metadata:\n  internal: true",
+      ),
+    },
     "second: the skills CLI does not install this skill\n",
   ],
   [

@@ -17,7 +17,10 @@ export type Section = Heading & {
   lines: string[];
 };
 
-/** Splits a Markdown text into lines. A code block ends only at a fence that is at least as long as its first one. */
+/**
+ * Splits a Markdown text into lines. A code block ends only at a fence that is at least as long as
+ * its first one.
+ */
 export function readLines(text: string): Line[] {
   let fence: string | undefined;
   return text.split(/\r?\n/).map((line) => {
@@ -36,7 +39,9 @@ export function readLines(text: string): Line[] {
 /** Reads the line as a heading. What looks like one in a fenced code block is not one. */
 export function readHeading({ text, inCodeBlock }: Line): Heading | undefined {
   const [, marks, title] = (!inCodeBlock && /^ {0,3}(#{1,6})(?:\s+(.*))?$/.exec(text)) || [];
-  return marks === undefined ? undefined : { depth: marks.length, heading: text.trim(), title: title?.trim() ?? "" };
+  return marks === undefined
+    ? undefined
+    : { depth: marks.length, heading: text.trim(), title: title?.trim() ?? "" };
 }
 
 /** Splits a Markdown text at its headings. */

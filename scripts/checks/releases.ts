@@ -23,8 +23,8 @@ type NewVersion = {
 
 /**
  * Compares each skill with its own release tags. A released version is identical to its tag, and no
- * higher one is among the releases that the current commit contains. Any other version is the next one,
- * and its changelog entry fits to what changed.
+ * higher one is among the releases that the current commit contains. Any other version is the next
+ * one, and its changelog entry fits to what changed.
  */
 export function checkReleases(root: string, skills: ToolingSkill[]): Problem[] {
   return skills.flatMap((skill) => {
@@ -44,7 +44,10 @@ function checkReleasedVersion(root: string, folder: string, version: string): st
   const reasons: string[] = [];
   // Higher releases that the commit does not contain are fine: it can be an older one.
   const highest = readContainedVersions(root, folder)[0];
-  if (highest !== undefined && compareVersions(parseVersion(version)!, parseVersion(highest)!) < 0) {
+  if (
+    highest !== undefined &&
+    compareVersions(parseVersion(version)!, parseVersion(highest)!) < 0
+  ) {
     reasons.push(
       `version ${version} is lower than the latest release ${highest}; a mistake is fixed with a higher version`,
     );
@@ -58,7 +61,12 @@ function checkReleasedVersion(root: string, folder: string, version: string): st
   return reasons;
 }
 
-function checkNewVersion(root: string, skill: ToolingSkill, version: string, latest: string | undefined): string[] {
+function checkNewVersion(
+  root: string,
+  skill: ToolingSkill,
+  version: string,
+  latest: string | undefined,
+): string[] {
   const reasons: string[] = [];
   const next = latest === undefined ? undefined : nextVersions(parseVersion(latest)!);
   const level = levels.find((candidate) => next?.[candidate] === version);
@@ -77,10 +85,14 @@ function checkNewVersion(root: string, skill: ToolingSkill, version: string, lat
   const isDescribed = newest?.version === version;
   const groups = isDescribed ? readChangeGroups(newest.text) : [];
   if (newest !== undefined && !isDescribed) {
-    reasons.push(`the newest entry in CHANGELOG.md is for ${newest.version}, but the version is ${version}`);
+    reasons.push(
+      `the newest entry in CHANGELOG.md is for ${newest.version}, but the version is ${version}`,
+    );
   }
   if (level !== undefined && isDescribed) {
-    const highest = levels.find((candidate) => groups.some((group) => group.level === candidate && !group.isEmpty));
+    const highest = levels.find((candidate) =>
+      groups.some((group) => group.level === candidate && !group.isEmpty),
+    );
     if (highest !== level) {
       const found = highest === undefined ? "missing" : `"${groupTitles[highest]}"`;
       reasons.push(
@@ -90,14 +102,22 @@ function checkNewVersion(root: string, skill: ToolingSkill, version: string, lat
   }
 
   if (latest !== undefined) {
-    reasons.push(...compareGuidelineIds(readReleasedSkillFile(root, skill.folder, latest), skill.text, { version, latest, level, groups }));
+    reasons.push(
+      ...compareGuidelineIds(readReleasedSkillFile(root, skill.folder, latest), skill.text, {
+        version,
+        latest,
+        level,
+        groups,
+      }),
+    );
   }
   return reasons;
 }
 
 /**
- * A guideline ID appears or disappears only in a major version with an entry that names it. An entry of
- * the kind "changed" does not count, because agents would then not carry over or delete decisions.
+ * A guideline ID appears or disappears only in a major version with an entry that names it. An
+ * entry of the kind "changed" does not count, because agents would then not carry over or delete
+ * decisions.
  */
 function compareGuidelineIds(
   releasedText: string,

@@ -4,13 +4,18 @@ import { parseVersion } from "../lib/version.ts";
 
 const maximumDescriptionLength = 1024;
 
-/** `name`, `description` and `metadata.version` are valid. Reading the skills already reported missing ones. */
+/**
+ * `name`, `description` and `metadata.version` are valid. Reading the skills already reported
+ * missing ones.
+ */
 export function checkFrontmatter(skills: ToolingSkill[]): Problem[] {
   return skills.flatMap(({ folder, fields: { name, description, version } }) => {
     const reasons: string[] = [];
     if (name !== undefined && name !== folder) {
       reasons.push(`\`name\` in the frontmatter is \`${name}\`, not the name of the folder`);
     }
+    // The limit counts characters as Unicode code points.
+    // oxlint-disable-next-line typescript/no-misused-spread
     const length = [...(description ?? "")].length;
     if (length > maximumDescriptionLength) {
       reasons.push(
@@ -18,7 +23,9 @@ export function checkFrontmatter(skills: ToolingSkill[]): Problem[] {
       );
     }
     if (version !== undefined && parseVersion(version) === undefined) {
-      reasons.push(`\`metadata.version\` in the frontmatter is \`${version}\`, not a version such as 1.2.3`);
+      reasons.push(
+        `\`metadata.version\` in the frontmatter is \`${version}\`, not a version such as 1.2.3`,
+      );
     }
     return reasons.map((reason) => ({ subject: folder, reason }));
   });

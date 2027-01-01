@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+
 import { skillFile } from "./temporary-repository.ts";
 
 const start = "<!-- generated-steps:start -->\n";
@@ -14,7 +15,10 @@ export const unusableSkills = {
   "skills/tooling/no-version/SKILL.md": skillFile().replace("  version:", "  revision:"),
   "skills/tooling/no-end-marker/SKILL.md": skillFile().replace(end, ""),
   "skills/tooling/swapped-markers/SKILL.md": skillFile().replace(start + end, end + start),
-  "skills/tooling/repeated-markers/SKILL.md": skillFile().replace(start + end, (start + end).repeat(2)),
+  "skills/tooling/repeated-markers/SKILL.md": skillFile().replace(
+    start + end,
+    (start + end).repeat(2),
+  ),
 };
 
 export function assertUnusableSkillsReported(output: string): void {

@@ -1,9 +1,22 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { checkProblems, createRepository, repositoryFiles, skillFile } from "./temporary-repository.ts";
 
-/** The problems that `check` reports for a repository with one tooling skill, which is complete except for `skill`. */
-function check(t: TestContext, skill: Parameters<typeof skillFile>[0], edit = (text: string) => text): string[] {
+import {
+  checkProblems,
+  createRepository,
+  repositoryFiles,
+  skillFile,
+} from "./temporary-repository.ts";
+
+/**
+ * The problems that `check` reports for a repository with one tooling skill, which is complete
+ * except for `skill`.
+ */
+function check(
+  t: TestContext,
+  skill: Parameters<typeof skillFile>[0],
+  edit = (text: string) => text,
+): string[] {
   const repository = createRepository(t, repositoryFiles(skill));
   repository.run("generate");
   const file = "skills/tooling/tooling-guidelines-example/SKILL.md";
@@ -33,7 +46,9 @@ for (const version of ["1.0", "v1.0.0", "1.0.0-beta.1", "01.0.0"]) {
 }
 
 test("check reports all problems of a frontmatter with a missing field", (t) => {
-  const problems = check(t, { name: "other", version: "1" }, (text) => text.replace(/^description: .*\n/m, ""));
+  const problems = check(t, { name: "other", version: "1" }, (text) =>
+    text.replace(/^description: .*\n/m, ""),
+  );
 
   assert.equal(problems.length, 3, problems.join("\n"));
   assert.match(problems.join("\n"), /`description`.*missing/);
@@ -87,7 +102,8 @@ for (const heading of [
 
 for (const heading of ["### `sneaky`: New", "## `sneaky`: New", "### `sneaky` New"]) {
   test(`check reports the guideline "${heading}" above the section "Guidelines"`, (t) => {
-    const edit = (text: string) => text.replace("## Guidelines", `${heading}\n\n**Do:** it.\n\n## Guidelines`);
+    const edit = (text: string) =>
+      text.replace("## Guidelines", `${heading}\n\n**Do:** it.\n\n## Guidelines`);
     assert.deepEqual(check(t, {}, edit), [
       `tooling-guidelines-example: the guideline heading "${heading}" is above "## Guidelines"`,
     ]);
@@ -143,9 +159,10 @@ test('check reports each guideline with an empty "Do"', (t) => {
 });
 
 test('check reports a skill without the section "Guidelines"', (t) => {
-  assert.deepEqual(check(t, {}, (text) => text.replace("## Guidelines", "## Advice")), [
-    'tooling-guidelines-example: SKILL.md has no section "## Guidelines"',
-  ]);
+  assert.deepEqual(
+    check(t, {}, (text) => text.replace("## Guidelines", "## Advice")),
+    ['tooling-guidelines-example: SKILL.md has no section "## Guidelines"'],
+  );
 });
 
 /** The problems with a changelog, in a skill that is otherwise complete. */
@@ -154,14 +171,18 @@ function checkChangelog(t: TestContext, changelog: string | undefined): string[]
   delete files["skills/tooling/tooling-guidelines-example/CHANGELOG.md"];
   const repository = createRepository(t, {
     ...files,
-    ...(changelog === undefined ? {} : { "skills/tooling/tooling-guidelines-example/CHANGELOG.md": changelog }),
+    ...(changelog === undefined
+      ? {}
+      : { "skills/tooling/tooling-guidelines-example/CHANGELOG.md": changelog }),
   });
   repository.run("generate");
   return checkProblems(repository);
 }
 
 test("check reports a missing and an empty changelog", (t) => {
-  assert.deepEqual(checkChangelog(t, undefined), ["tooling-guidelines-example: CHANGELOG.md does not exist"]);
+  assert.deepEqual(checkChangelog(t, undefined), [
+    "tooling-guidelines-example: CHANGELOG.md does not exist",
+  ]);
   assert.deepEqual(checkChangelog(t, "# Changelog\n"), [
     "tooling-guidelines-example: CHANGELOG.md has no entry for a version",
   ]);
@@ -169,9 +190,14 @@ test("check reports a missing and an empty changelog", (t) => {
 
 test("check accepts the six kinds of major changes, and major changes with a plain title", (t) => {
   const kinds = ["added", "changed", "removed", "renamed", "split", "merged"];
-  const entries = kinds.map((kind) => `- **\`some-id\`: ${kind}.** Why.\n\n  - **Clean up:** nothing.\n`).join("\n");
+  const entries = kinds
+    .map((kind) => `- **\`some-id\`: ${kind}.** Why.\n\n  - **Clean up:** nothing.\n`)
+    .join("\n");
   assert.deepEqual(
-    checkChangelog(t, `# Changelog\n\n## 1.0.0\n\n### Major Changes\n\n${entries}\n- **New format.** Why.\n`),
+    checkChangelog(
+      t,
+      `# Changelog\n\n## 1.0.0\n\n### Major Changes\n\n${entries}\n- **New format.** Why.\n`,
+    ),
     [],
   );
 });
@@ -201,7 +227,10 @@ test("check reports major changes that start with an ID but use none of the six 
 });
 
 test("check reports a change group with another name", (t) => {
-  assert.deepEqual(checkChangelog(t, "# Changelog\n\n## 1.0.0\n\n### Major changes\n\n- Something.\n"), [
-    'tooling-guidelines-example: "### Major changes" in the changelog entry for 1.0.0 is not "Major Changes", "Minor Changes" or "Patch Changes"',
-  ]);
+  assert.deepEqual(
+    checkChangelog(t, "# Changelog\n\n## 1.0.0\n\n### Major changes\n\n- Something.\n"),
+    [
+      'tooling-guidelines-example: "### Major changes" in the changelog entry for 1.0.0 is not "Major Changes", "Minor Changes" or "Patch Changes"',
+    ],
+  );
 });
