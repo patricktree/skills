@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { generateFiles } from "./lib/generated-files.ts";
 import { reportProblems } from "./lib/problem.ts";
 import { readToolingSkills } from "./lib/tooling-skills.ts";

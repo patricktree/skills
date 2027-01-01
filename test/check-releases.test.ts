@@ -1,11 +1,21 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { checkProblems, createRepository, repositoryFiles, skillFile, type TemporaryRepository } from "./temporary-repository.ts";
+
+import {
+  checkProblems,
+  createRepository,
+  repositoryFiles,
+  skillFile,
+  type TemporaryRepository,
+} from "./temporary-repository.ts";
 
 const folder = "skills/tooling/tooling-guidelines-example";
 const skill = "tooling-guidelines-example";
 
-/** A repository whose skill was released with each of the versions, in this order, without changes in between. */
+/**
+ * A repository whose skill was released with each of the versions, in this order, without changes
+ * in between.
+ */
 function createReleasedRepository(t: TestContext, ...versions: string[]): TemporaryRepository {
   const repository = createRepository(t, repositoryFiles());
   for (const version of versions) {
@@ -17,9 +27,20 @@ function createReleasedRepository(t: TestContext, ...versions: string[]): Tempor
 }
 
 /** Writes a version with its changelog entry, as a maintainer does in a pull request. */
-function prepareVersion(repository: TemporaryRepository, version: string, entry: string, guidelines?: string): void {
-  repository.write(`${folder}/SKILL.md`, skillFile({ version, ...(guidelines === undefined ? {} : { guidelines }) }));
-  repository.write(`${folder}/CHANGELOG.md`, `# Changelog\n\n## ${version}\n\n${entry}\n\n## 0.0.1\n\nOlder.\n`);
+function prepareVersion(
+  repository: TemporaryRepository,
+  version: string,
+  entry: string,
+  guidelines?: string,
+): void {
+  repository.write(
+    `${folder}/SKILL.md`,
+    skillFile({ version, ...(guidelines === undefined ? {} : { guidelines }) }),
+  );
+  repository.write(
+    `${folder}/CHANGELOG.md`,
+    `# Changelog\n\n## ${version}\n\n${entry}\n\n## 0.0.1\n\nOlder.\n`,
+  );
   assert.equal(repository.run("generate").exitCode, 0);
 }
 
@@ -47,7 +68,10 @@ test("check reports a reverted release, although the skill is identical to an ol
 
 test("check reports every file that differs from the tag of the version, committed or not", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");
-  repository.write(`${folder}/SKILL.md`, repository.read(`${folder}/SKILL.md`).replace("follow it,", "always follow it,"));
+  repository.write(
+    `${folder}/SKILL.md`,
+    repository.read(`${folder}/SKILL.md`).replace("follow it,", "always follow it,"),
+  );
   repository.git("rm", "--quiet", "--cached", `${folder}/CHANGELOG.md`);
   repository.commit();
   repository.write(`${folder}/extra fïle.md`, "New.\n");
@@ -102,7 +126,10 @@ for (const version of ["1.10.5", "1.11.1", "1.12.0", "2.0.1", "3.0.0", "1.9.1"])
 test("check reports a new version without its own changelog entry", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");
   prepareVersion(repository, "1.0.1", changes.patch);
-  repository.write(`${folder}/CHANGELOG.md`, `# Changelog\n\n## 1.0.0\n\n${changes.patch}\n\n## 1.0.1\n\nWrong order.\n`);
+  repository.write(
+    `${folder}/CHANGELOG.md`,
+    `# Changelog\n\n## 1.0.0\n\n${changes.patch}\n\n## 1.0.1\n\nWrong order.\n`,
+  );
   assert.deepEqual(checkProblems(repository), [
     `${skill}: the newest entry in CHANGELOG.md is for 1.0.0, but the version is 1.0.1`,
   ]);
@@ -115,8 +142,18 @@ for (const [version, entry, level, highest] of [
   ["2.0.0", "### Major Changes\n\n" + changes.patch, "major", '"Patch Changes"'],
   ["1.0.1", "Just text.", "patch", "missing"],
   ["1.0.1", `### Major Changes\n\nA paragraph.\n\n${changes.patch}`, "patch", '"Major Changes"'],
-  ["1.0.1", `### Major Changes\n\n#### Settings\n\n- Something else.\n\n${changes.patch}`, "patch", '"Major Changes"'],
-  ["1.0.1", `### Minor Changes\n\n\`\`\`sh\nnew command\n\`\`\`\n\n${changes.patch}`, "patch", '"Minor Changes"'],
+  [
+    "1.0.1",
+    `### Major Changes\n\n#### Settings\n\n- Something else.\n\n${changes.patch}`,
+    "patch",
+    '"Major Changes"',
+  ],
+  [
+    "1.0.1",
+    `### Minor Changes\n\n\`\`\`sh\nnew command\n\`\`\`\n\n${changes.patch}`,
+    "patch",
+    '"Minor Changes"',
+  ],
 ] as const) {
   test(`check reports ${version} after 1.0.0 when the highest change group is ${highest}: ${JSON.stringify(entry)}`, (t) => {
     const repository = createReleasedRepository(t, "1.0.0");
@@ -132,19 +169,39 @@ const other = "### `other`: Other\n\n**Do:** it.\n";
 
 test("check accepts new and removed guideline IDs in a major version that names them", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");
-  prepareVersion(repository, "2.0.0", "### Major Changes\n\n- **`example`: renamed.** It is now `other`.", other);
+  prepareVersion(
+    repository,
+    "2.0.0",
+    "### Major Changes\n\n- **`example`: renamed.** It is now `other`.",
+    other,
+  );
   assert.deepEqual(checkProblems(repository), []);
 
-  prepareVersion(repository, "2.0.0", "### Major Changes\n\n- **`other`: added.** New.\n- **`example`: removed.** Old.", other);
+  prepareVersion(
+    repository,
+    "2.0.0",
+    "### Major Changes\n\n- **`other`: added.** New.\n- **`example`: removed.** Old.",
+    other,
+  );
   assert.deepEqual(checkProblems(repository), []);
 
-  prepareVersion(repository, "2.0.0", "### Major Changes\n\n- **`example`: split.** Why.\n\n  It is now `other`.", other);
+  prepareVersion(
+    repository,
+    "2.0.0",
+    "### Major Changes\n\n- **`example`: split.** Why.\n\n  It is now `other`.",
+    other,
+  );
   assert.deepEqual(checkProblems(repository), []);
 });
 
 test("check reports added and removed guideline IDs that the major version does not name", (t) => {
   const repository = createReleasedRepository(t, "1.0.0");
-  prepareVersion(repository, "2.0.0", `${changes.major}\n\n### Patch Changes\n\n- \`other\` is new.`, other);
+  prepareVersion(
+    repository,
+    "2.0.0",
+    `${changes.major}\n\n### Patch Changes\n\n- \`other\` is new.`,
+    other,
+  );
   assert.deepEqual(checkProblems(repository), [
     `${skill}: the guideline \`other\` is new since 1.0.0, but no entry under "Major Changes" of 2.0.0 that adds, removes, renames, splits or merges guidelines names it`,
     `${skill}: the guideline \`example\` is gone since 1.0.0, but no entry under "Major Changes" of 2.0.0 that adds, removes, renames, splits or merges guidelines names it`,
@@ -154,7 +211,10 @@ test("check reports added and removed guideline IDs that the major version does 
 for (const [problem, entry] of [
   ["of another kind", "- **`example`: changed.** It is now part of `other`."],
   ["with a plain title", "- **New structure.** `example` is now `other`."],
-  ["next to one of the right kind", "- **`third`: removed.** Nothing.\n- **New structure.** `example` is now `other`."],
+  [
+    "next to one of the right kind",
+    "- **`third`: removed.** Nothing.\n- **New structure.** `example` is now `other`.",
+  ],
 ] as const) {
   test(`check reports added and removed guideline IDs that are only named in an entry ${problem}`, (t) => {
     const repository = createReleasedRepository(t, "1.0.0");

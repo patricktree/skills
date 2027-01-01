@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import type { Problem } from "./problem.ts";
 import { toolingSkillsFolder, type Frontmatter, type ToolingSkill } from "./tooling-skills.ts";
 
@@ -23,7 +24,10 @@ export type GeneratedFile = {
  * Works out all generated files without writing them. Files that depend on a skill with an unusable
  * frontmatter are left out, because reading that skill already reported the problem.
  */
-export function generateFiles(root: string, skills: ToolingSkill[]): { files: GeneratedFile[]; problems: Problem[] } {
+export function generateFiles(
+  root: string,
+  skills: ToolingSkill[],
+): { files: GeneratedFile[]; problems: Problem[] } {
   const steps = fs.readFileSync(path.join(root, sharedStepsFile), "utf8").trim();
   const files: GeneratedFile[] = [];
   const problems: Problem[] = [];
@@ -32,20 +36,35 @@ export function generateFiles(root: string, skills: ToolingSkill[]): { files: Ge
     if (frontmatter === undefined) {
       continue;
     }
-    const newText = replaceBetweenMarkers(text, steps.replaceAll("{{skill}}", () => frontmatter.name));
+    const newText = replaceBetweenMarkers(
+      text,
+      steps.replaceAll("{{skill}}", () => frontmatter.name),
+    );
     if (newText === undefined) {
       problems.push({
         subject: folder,
         reason: `SKILL.md needs exactly one ${startMarker} and, after it, exactly one ${endMarker}`,
       });
     } else {
-      files.push({ subject: folder, content: `the steps from ${sharedStepsFile} are`, file, text: newText });
+      files.push({
+        subject: folder,
+        content: `the steps from ${sharedStepsFile} are`,
+        file,
+        text: newText,
+      });
     }
   }
 
-  const entries = skills.flatMap(({ folder, frontmatter }) => (frontmatter ? [marketplaceEntry(folder, frontmatter)] : []));
+  const entries = skills.flatMap(({ folder, frontmatter }) =>
+    frontmatter ? [marketplaceEntry(folder, frontmatter)] : [],
+  );
   if (entries.length === skills.length) {
-    files.push({ subject: marketplaceFile, content: "the file is", file: marketplaceFile, text: marketplace(entries) });
+    files.push({
+      subject: marketplaceFile,
+      content: "the file is",
+      file: marketplaceFile,
+      text: marketplace(entries),
+    });
   }
 
   return { files, problems };
@@ -54,7 +73,13 @@ export function generateFiles(root: string, skills: ToolingSkill[]): { files: Ge
 function replaceBetweenMarkers(text: string, replacement: string): string | undefined {
   const [before, afterStart, ...moreStarts] = text.split(startMarker);
   const [, after, ...moreEnds] = afterStart?.split(endMarker) ?? [];
-  if (before === undefined || after === undefined || moreStarts.length > 0 || moreEnds.length > 0 || before.includes(endMarker)) {
+  if (
+    before === undefined ||
+    after === undefined ||
+    moreStarts.length > 0 ||
+    moreEnds.length > 0 ||
+    before.includes(endMarker)
+  ) {
     return undefined;
   }
   return `${before}${startMarker}\n\n${replacement}\n\n${endMarker}${after}`;
@@ -63,7 +88,8 @@ function replaceBetweenMarkers(text: string, replacement: string): string | unde
 function marketplace(entries: object[]): string {
   const content = {
     name: "patricktree",
-    description: "Agent skills with opinionated defaults for setting up and maintaining TypeScript projects",
+    description:
+      "Agent skills with opinionated defaults for setting up and maintaining TypeScript projects",
     owner: { name: "patricktree" },
     plugins: entries,
   };

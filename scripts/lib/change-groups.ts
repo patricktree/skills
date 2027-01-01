@@ -35,7 +35,10 @@ export type Kind = (typeof kinds)[number];
 const startsWithId = new RegExp(`^[-*+]\\s+(?:\\*\\*)?\`(${guidelineId})\``);
 const startsWithIdAndKind = new RegExp(`^[-*+]\\s+\\*\\*\`${guidelineId}\`: ([a-z]+)\\.\\*\\*`);
 
-/** Reads the groups in the text of one changelog entry. A group ends at the next heading that is not a subheading. */
+/**
+ * Reads the groups in the text of one changelog entry. A group ends at the next heading that is not
+ * a subheading.
+ */
 export function readChangeGroups(text: string): ChangeGroup[] {
   const groups: ChangeGroup[] = [];
   let group: ChangeGroup | undefined;

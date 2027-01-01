@@ -19,10 +19,16 @@ export type TemporaryRepository = {
   commit(): void;
   /** Files that differ from the last commit, including new ones. */
   changedFiles(): string[];
-  run(command: "generate" | "check" | "check-installation" | "build-releases", environment?: NodeJS.ProcessEnv): CommandResult;
+  run(
+    command: "generate" | "check" | "check-installation" | "build-releases",
+    environment?: NodeJS.ProcessEnv,
+  ): CommandResult;
 };
 
-export function createRepository(t: TestContext, files: Record<string, string>): TemporaryRepository {
+export function createRepository(
+  t: TestContext,
+  files: Record<string, string>,
+): TemporaryRepository {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tooling-skills-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -70,7 +76,10 @@ export function createRepository(t: TestContext, files: Record<string, string>):
   return repository;
 }
 
-/** The problems that `check` reports, one per line. It has to fail if there are any, and pass otherwise. */
+/**
+ * The problems that `check` reports, one per line. It has to fail if there are any, and pass
+ * otherwise.
+ */
 export function checkProblems(repository: TemporaryRepository): string[] {
   const { exitCode, output } = repository.run("check");
   const problems = output.split("\n").filter((line) => line !== "");
@@ -80,7 +89,9 @@ export function checkProblems(repository: TemporaryRepository): string[] {
 
 /** Keeps the machine's Git settings, and the repository of a surrounding Git hook, out of the tests. */
 function gitEnvironment(): NodeJS.ProcessEnv {
-  const environment = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
+  const environment = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+  );
   return {
     ...environment,
     GIT_CONFIG_GLOBAL: os.devNull,
@@ -116,8 +127,13 @@ metadata:
 ${guidelines}`;
 }
 
-/** The files of a repository with one tooling skill that is ready to be released as 1.0.0, except for `generate`. */
-export function repositoryFiles(skill: Parameters<typeof skillFile>[0] = {}): Record<string, string> {
+/**
+ * The files of a repository with one tooling skill that is ready to be released as 1.0.0, except
+ * for `generate`.
+ */
+export function repositoryFiles(
+  skill: Parameters<typeof skillFile>[0] = {},
+): Record<string, string> {
   const folder = "skills/tooling/tooling-guidelines-example";
   return {
     "templates/shared-steps.md": "## Steps\n\n### Not a guideline\n\nSteps for {{skill}}.\n",

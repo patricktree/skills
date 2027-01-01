@@ -4,7 +4,9 @@ import type { ToolingSkill } from "../lib/tooling-skills.ts";
 
 /** Headings have the agreed form, IDs are unique, and each guideline has a "Do" with a text. */
 export function checkGuidelines(skills: ToolingSkill[]): Problem[] {
-  return skills.flatMap(({ folder, text }) => findReasons(text).map((reason) => ({ subject: folder, reason })));
+  return skills.flatMap(({ folder, text }) =>
+    findReasons(text).map((reason) => ({ subject: folder, reason })),
+  );
 }
 
 function findReasons(text: string): string[] {
@@ -16,8 +18,12 @@ function findReasons(text: string): string[] {
   const ids = guidelines.map(({ id }) => id);
   const repeatedIds = new Set(ids.filter((id, index) => ids.indexOf(id) !== index));
   return [
-    ...misplaced.map(({ heading }) => `the guideline heading "${heading}" is above "## Guidelines"`),
-    ...malformed.map(({ heading }) => `the heading "${heading}" does not have the form "### \`<id>\`: <Title>"`),
+    ...misplaced.map(
+      ({ heading }) => `the guideline heading "${heading}" is above "## Guidelines"`,
+    ),
+    ...malformed.map(
+      ({ heading }) => `the heading "${heading}" does not have the form "### \`<id>\`: <Title>"`,
+    ),
     ...[...repeatedIds].map((id) => `the guideline ID \`${id}\` is used more than once`),
     ...guidelines.flatMap(({ id, lines }) => {
       const advice = readDo(lines);
@@ -37,5 +43,7 @@ function readDo(lines: string[]): string | undefined {
   }
   const rest = lines.slice(start + 1);
   const end = rest.findIndex((line) => /^\*\*(Avoid|Consider otherwise|See also):\*\*/.test(line));
-  return [lines[start]!.slice("**Do:**".length), ...rest.slice(0, end === -1 ? undefined : end)].join("\n").trim();
+  return [lines[start]!.slice("**Do:**".length), ...rest.slice(0, end === -1 ? undefined : end)]
+    .join("\n")
+    .trim();
 }

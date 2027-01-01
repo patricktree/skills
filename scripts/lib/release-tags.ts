@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+
 import { toolingSkillsFolder } from "./tooling-skills.ts";
 import { compareVersions, parseVersion } from "./version.ts";
 
@@ -33,7 +34,16 @@ function readVersions(root: string, skill: string, ...filter: string[]): string[
 /** The files in the skill's folder that differ from a release, whether or not they are committed. */
 export function readChangedFiles(root: string, skill: string, version: string): string[] {
   const folder = `${toolingSkillsFolder}/${skill}`;
-  const changed = git(root, "diff", "--name-only", "--no-renames", "-z", tagRef(skill, version), "--", folder);
+  const changed = git(
+    root,
+    "diff",
+    "--name-only",
+    "--no-renames",
+    "-z",
+    tagRef(skill, version),
+    "--",
+    folder,
+  );
   const untracked = git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", folder);
   const files = (changed + untracked).split("\0").filter((file) => file !== "");
   return [...new Set(files)].map((file) => file.slice(folder.length + 1)).toSorted();
@@ -49,7 +59,11 @@ function tagRef(skill: string, version: string): string {
 }
 
 function git(root: string, ...args: string[]): string {
-  const { status, stdout, stderr, error } = spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: Infinity });
+  const { status, stdout, stderr, error } = spawnSync("git", args, {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: Infinity,
+  });
   if (status !== 0) {
     throw new Error(`git ${args.join(" ")} failed: ${stderr || error}`);
   }

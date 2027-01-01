@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test, type TestContext } from "node:test";
+
 import { createRepository, skillFile, type TemporaryRepository } from "./temporary-repository.ts";
 
 const environment = { GITHUB_REPOSITORY: "someone/some-skills" };
@@ -10,9 +11,17 @@ const environment = { GITHUB_REPOSITORY: "someone/some-skills" };
 function createSkills(t: TestContext): TemporaryRepository {
   return createRepository(t, {
     ".gitignore": "dist/\n",
-    "skills/tooling/first/SKILL.md": skillFile({ name: "first", description: "The first: one", version: "1.0.0" }),
+    "skills/tooling/first/SKILL.md": skillFile({
+      name: "first",
+      description: "The first: one",
+      version: "1.0.0",
+    }),
     "skills/tooling/first/CHANGELOG.md": "# Changelog\n\n## 1.0.0\n\nThe first version.\n",
-    "skills/tooling/second/SKILL.md": skillFile({ name: "second", description: "The second", version: "2.1.0" }),
+    "skills/tooling/second/SKILL.md": skillFile({
+      name: "second",
+      description: "The second",
+      version: "2.1.0",
+    }),
     "skills/tooling/second/CHANGELOG.md": `# Changelog
 
 ## 2.1.0
@@ -52,7 +61,11 @@ test("build-releases gives every version an index of all skills that links to it
     ["second/v2.1.0", "second%2Fv2.1.0"],
   ]) {
     const assets = `dist/releases/${release}/assets`;
-    assert.deepEqual(fs.readdirSync(repository.path(assets)).toSorted(), ["first.tar.gz", "index.json", "second.tar.gz"]);
+    assert.deepEqual(fs.readdirSync(repository.path(assets)).toSorted(), [
+      "first.tar.gz",
+      "index.json",
+      "second.tar.gz",
+    ]);
     assert.deepEqual(JSON.parse(repository.read(`${assets}/index.json`)), {
       $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
       skills: [
@@ -82,13 +95,24 @@ test("build-releases packs the committed files of a skill, always into the same 
   repository.run("build-releases", environment);
   const digest = sha256(repository.path(archive));
   repository.write("skills/tooling/second/untracked.md", "Not committed.\n");
-  repository.git("commit", "--quiet", "--allow-empty", "--message", "unrelated", "--date", "2020-01-01T00:00:00Z");
+  repository.git(
+    "commit",
+    "--quiet",
+    "--allow-empty",
+    "--message",
+    "unrelated",
+    "--date",
+    "2020-01-01T00:00:00Z",
+  );
 
   repository.run("build-releases", environment);
 
   assert.equal(sha256(repository.path(archive)), digest);
   assert.deepEqual(
-    tar("-tzf", repository.path(archive)).split("\n").filter((entry) => entry !== "" && !entry.endsWith("/")).toSorted(),
+    tar("-tzf", repository.path(archive))
+      .split("\n")
+      .filter((entry) => entry !== "" && !entry.endsWith("/"))
+      .toSorted(),
     ["CHANGELOG.md", "SKILL.md", "references/more.md"],
   );
   assert.equal(tar("-xzOf", repository.path(archive), "references/more.md"), "More.\n");
@@ -100,13 +124,19 @@ test("build-releases takes the text of a release from the changelog entry of its
   repository.run("build-releases", environment);
 
   assert.equal(repository.read("dist/releases/first/v1.0.0/notes.md"), "The first version.\n");
-  assert.equal(repository.read("dist/releases/second/v2.1.0/notes.md"), "### Minor Changes\n\n- Something new.\n");
+  assert.equal(
+    repository.read("dist/releases/second/v2.1.0/notes.md"),
+    "### Minor Changes\n\n- Something new.\n",
+  );
 });
 
 test("build-releases keeps a code block with a shorter fence and a heading inside the text of its release", (t) => {
   const repository = createSkills(t);
   const text = "First.\n\n````md\n```\n## not a version\n````\n\nLast.";
-  repository.write("skills/tooling/first/CHANGELOG.md", `# Changelog\n\n## 1.0.0\n\n${text}\n\n## 0.9.0\n\nOlder.\n`);
+  repository.write(
+    "skills/tooling/first/CHANGELOG.md",
+    `# Changelog\n\n## 1.0.0\n\n${text}\n\n## 0.9.0\n\nOlder.\n`,
+  );
   repository.commit();
 
   const { exitCode, output } = repository.run("build-releases", environment);

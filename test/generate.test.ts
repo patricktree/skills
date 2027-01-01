@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { createRepository, skillFile } from "./temporary-repository.ts";
 import { assertUnusableSkillsReported, unusableSkills } from "./unusable-skills.ts";
 
 test("generate writes the shared steps with the skill's name, and nothing outside the markers", (t) => {
   const repository = createRepository(t, {
-    "templates/shared-steps.md": "## Steps\n\nRead `.agents/skill-state/{{skill}}.md`. {{skill}} costs $& and $1.\n",
+    "templates/shared-steps.md":
+      "## Steps\n\nRead `.agents/skill-state/{{skill}}.md`. {{skill}} costs $& and $1.\n",
     "skills/tooling/tooling-guidelines-example/SKILL.md": `---
 name: tooling-guidelines-example
 description: "Example guidelines: one, two."

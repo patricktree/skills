@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createRepository, repositoryFiles, skillFile, type TemporaryRepository } from "./temporary-repository.ts";
-import { assertUnusableSkillsReported, unusableSkills } from "./unusable-skills.ts";
 import type { TestContext } from "node:test";
+
+import {
+  createRepository,
+  repositoryFiles,
+  skillFile,
+  type TemporaryRepository,
+} from "./temporary-repository.ts";
+import { assertUnusableSkillsReported, unusableSkills } from "./unusable-skills.ts";
 
 const file = "skills/tooling/tooling-guidelines-example/SKILL.md";
 
@@ -25,7 +31,10 @@ test("check reports edited shared steps and an outdated marketplace together, an
   const repository = createGeneratedRepository(t);
   repository.write(
     file,
-    repository.read(file).replace("Steps for", "My steps for").replace("Example guidelines", "New description"),
+    repository
+      .read(file)
+      .replace("Steps for", "My steps for")
+      .replace("Example guidelines", "New description"),
   );
   repository.commit();
 
@@ -69,13 +78,21 @@ test("check reports everything that keeps generate from working, for all skills"
 test("check reports the problems of all skills and areas in one run", (t) => {
   const repository = createRepository(t, {
     "templates/shared-steps.md": "Steps for {{skill}}.\n",
-    "skills/tooling/first/SKILL.md": skillFile({ name: "wrong", version: "1.2.0", guidelines: "### `a`: A\n\nNo advice.\n" }),
-    "skills/tooling/first/CHANGELOG.md": "# Changelog\n\n## 1.0.0\n\n### Major Changes\n\n- **`a`: new.** Why.\n",
+    "skills/tooling/first/SKILL.md": skillFile({
+      name: "wrong",
+      version: "1.2.0",
+      guidelines: "### `a`: A\n\nNo advice.\n",
+    }),
+    "skills/tooling/first/CHANGELOG.md":
+      "# Changelog\n\n## 1.0.0\n\n### Major Changes\n\n- **`a`: new.** Why.\n",
     "skills/tooling/second/SKILL.md": skillFile({ name: "second" }),
     "skills/tooling/second/CHANGELOG.md": "# Changelog\n\n## 1.0.0\n\nFirst version.\n",
   });
   repository.git("tag", "second/v1.0.0");
-  repository.write("skills/tooling/second/CHANGELOG.md", "# Changelog\n\n## 1.0.0\n\nThe first version.\n");
+  repository.write(
+    "skills/tooling/second/CHANGELOG.md",
+    "# Changelog\n\n## 1.0.0\n\nThe first version.\n",
+  );
 
   const { exitCode, output } = repository.run("check");
 

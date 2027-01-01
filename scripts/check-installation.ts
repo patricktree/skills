@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+
 import { reportProblems, type Problem } from "./lib/problem.ts";
 import { readFolders, toolingSkillsFolder } from "./lib/tooling-skills.ts";
 
@@ -33,7 +34,11 @@ function install(home: string, project: string): Problem[] {
     cli,
     ["add", source, "--skill", "*", "--agent", "universal", "--yes"],
     // An empty home folder keeps the settings and global skills of this machine out.
-    { cwd: project, encoding: "utf8", env: { ...process.env, HOME: home, CI: "1", DISABLE_TELEMETRY: "1" } },
+    {
+      cwd: project,
+      encoding: "utf8",
+      env: { ...process.env, HOME: home, CI: "1", DISABLE_TELEMETRY: "1" },
+    },
   );
   return status === 0
     ? []
@@ -48,11 +53,17 @@ function compare(installed: string): Problem[] {
       .map((skill) => ({ subject: skill, reason: "the skills CLI does not install this skill" })),
     ...installedSkills
       .filter((skill) => !expectedSkills.includes(skill))
-      .map((skill) => ({ subject: skill, reason: "the skills CLI installs this unexpected skill" })),
+      .map((skill) => ({
+        subject: skill,
+        reason: "the skills CLI installs this unexpected skill",
+      })),
     ...expectedSkills
       .filter((skill) => installedSkills.includes(skill))
       .flatMap((skill) =>
-        compareFiles(path.join(source, skill), path.join(installed, skill)).map((reason) => ({ subject: skill, reason })),
+        compareFiles(path.join(source, skill), path.join(installed, skill)).map((reason) => ({
+          subject: skill,
+          reason,
+        })),
       ),
   ];
 }
@@ -70,7 +81,12 @@ function compareFiles(sourceFolder: string, installedFolder: string): string[] {
       .map((file) => `the skills CLI installs the unexpected file ${file}`),
     ...installedFiles
       .filter((file) => sourceFiles.includes(file))
-      .filter((file) => !fs.readFileSync(path.join(sourceFolder, file)).equals(fs.readFileSync(path.join(installedFolder, file))))
+      .filter(
+        (file) =>
+          !fs
+            .readFileSync(path.join(sourceFolder, file))
+            .equals(fs.readFileSync(path.join(installedFolder, file))),
+      )
       .map((file) => `the skills CLI changes ${file}`),
   ];
 }

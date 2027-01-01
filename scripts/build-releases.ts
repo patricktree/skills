@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { reportProblems } from "./lib/problem.ts";
 import { releaseTag } from "./lib/release-tags.ts";
 import { discoveryIndex, packSkill } from "./lib/releases.ts";
@@ -20,7 +21,10 @@ const releases = skills.flatMap(({ folder, frontmatter, changelog = [] }) => {
   }
   const entry = changelog.find(({ version }) => version === frontmatter.version);
   if (!entry?.text) {
-    problems.push({ subject: folder, reason: `CHANGELOG.md has no entry with a text for version ${frontmatter.version}` });
+    problems.push({
+      subject: folder,
+      reason: `CHANGELOG.md has no entry with a text for version ${frontmatter.version}`,
+    });
     return [];
   }
   return [{ folder, skill: frontmatter, notes: entry.text }];
