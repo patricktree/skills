@@ -38,9 +38,9 @@ Done when every accepted point is in the text and nothing in the tooling skills 
 1. Choose the level for each changed skill by [Major, minor or patch](#major-minor-or-patch). Several changes in one pull request share one version, and the highest level wins.
 2. Raise `metadata.version` in the frontmatter, counted from the latest release tag.
 3. Write the [changelog entry](#changelog-entry).
-4. Run `pnpm generate`, then `pnpm check` and `pnpm check-installation`. Fix the source of each problem, and run `generate` again after every change to a frontmatter or the shared steps.
+4. Run `pnpm generate`, commit, then run `pnpm validate`, which runs all checks of the CI and packs the releases from the last commit. Fix the source of each problem, and run `generate` again after every change to a frontmatter or the shared steps.
 
-Done when both checks pass and you have settled what they cannot judge: whether the level is right, and whether the entry tells an agent everything it needs in a repository it has never seen.
+Done when `pnpm validate` passes and you have settled what it cannot judge: whether the level is right, and whether the entry tells an agent everything it needs in a repository it has never seen.
 
 ## 4. Open the pull request
 
