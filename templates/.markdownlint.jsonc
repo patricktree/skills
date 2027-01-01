@@ -1,0 +1,3 @@
+// This replaces the rules in the root. The shared steps are only a part of each `SKILL.md`, so they
+// do not start with an H1, and their links to other files work only there.
+{ "MD013": false, "MD041": false, "relative-links": false }
