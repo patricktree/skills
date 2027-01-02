@@ -54,7 +54,9 @@ Divide advice as the glossary defines a **guideline**, not by setting or file.
 
 - The heading is ``### `<id>`: <Title>``. The ID is short and names the subject, not the advice, so that it survives a change of the advice. An ID that ever appeared in the changelog keeps its meaning forever; choose a different one for something new.
 - `**Do:**` with its reasons is required. `**Avoid:**` and `**Consider otherwise:**`, both with reasons, and `**See also:**` appear only when they have something to say.
-- For a few fields of a file, "Do" names the file and shows only those fields. Give a complete file, as a code block, only if it belongs entirely to the skill's topic, several configs reuse it, and the tool can extend it.
+- Show settings in one of two ways:
+  - **A few fields of a file** are the normal case, such as `exports` in `package.json`: "Do" names the file and shows only those fields, because the rest of the file belongs to the repository or to other skills.
+  - **A complete file**, such as the shared preset `tsconfig.base.json`, is a code block with its whole content. Use it only if the file belongs entirely to the skill's topic, several configs reuse it, and the tool can extend it.
 - Keep each reason or exception that could change what an agent does. Leave the history of rejected alternatives in the issue.
 
 ## Major, minor or patch
