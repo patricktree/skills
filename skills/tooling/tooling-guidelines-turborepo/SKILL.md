@@ -211,7 +211,7 @@ In the package's `turbo.json`:
 }
 ```
 
-`$TURBO_EXTENDS$` adds to the inherited `inputs`. If the task inherits none, write `$TURBO_DEFAULT$` instead, or the package's own files no longer count.
+`$TURBO_EXTENDS$` keeps the inherited `inputs`, or the default if there are none. Without it, the package's own files no longer count.
 
 **Avoid:** `globalDependencies` for a file that only some tasks read. A change to it reruns every task.
 
