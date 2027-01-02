@@ -16,6 +16,16 @@
       ]
     },
     {
+      "name": "tooling-guidelines-turborepo",
+      "description": "Turborepo guidelines. Use when setting up or configuring Turborepo, adding or changing a task in turbo.json or a package script that Turborepo runs, debugging a wrong cache hit or an unexpected cache miss, or applying or updating these guidelines.",
+      "version": "1.0.0",
+      "source": "./skills/tooling",
+      "strict": false,
+      "skills": [
+        "./tooling-guidelines-turborepo"
+      ]
+    },
+    {
       "name": "tooling-guidelines-typescript",
       "description": "TypeScript guidelines. Use when setting up or upgrading TypeScript, changing a tsconfig, how TypeScript is built or how modules are imported, or when applying or updating these guidelines.",
       "version": "1.0.0",

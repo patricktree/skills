@@ -1,10 +1,11 @@
 # Tooling skills
 
-Guidelines for the tooling of TypeScript projects, such as pnpm and TypeScript itself. This is one of the collections in [patricktree/skills](../../README.md).
+Guidelines for the tooling of TypeScript projects, such as pnpm, Turborepo and TypeScript itself. This is one of the collections in [patricktree/skills](../../README.md).
 
 Each skill covers one topic, such as a tool. They work independently of each other, so install only those you need.
 
 - [`tooling-guidelines-pnpm`](tooling-guidelines-pnpm/SKILL.md): pinning pnpm and Node.js, peer dependencies, build scripts, trust policy and catalogs. For pnpm 12.
+- [`tooling-guidelines-turborepo`](tooling-guidelines-turborepo/SKILL.md): task names, cache inputs and outputs, environment variables, old build output and imports between packages. For Turborepo 2.11.
 - [`tooling-guidelines-typescript`](tooling-guidelines-typescript/SKILL.md): `tsconfig.json` files, type checking, project references, build output and import specifiers. For TypeScript 7.1.
 
 They contain guidelines, not rules: each one says what to do and why, and your repository may skip or adapt any of them.
