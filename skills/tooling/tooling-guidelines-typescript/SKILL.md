@@ -356,28 +356,23 @@ Default location: in a monorepo, a private workspace package `tooling/config-typ
 
 **Do:** remove the output folder, including the build info in it, before every `tsc --build`. `tsc` never deletes the output of a removed source file, and `--clean` does not either. An old declaration then hides the error in code that still imports the deleted file, and old JavaScript stays runnable. This applies only to configs that write output; a Next.js `dist/` is not `tsc` output.
 
-### `import-specifiers`: Import with extensions and `#src/…`
+### `import-extensions`: End imports with the extension of the file that runs
 
-**Do:** end imports in `.js` when compiling to `dist/`, and in `.ts` or `.tsx` everywhere else, including bundled apps. Instead of `paths` in `tsconfig.json`, which Node.js ignores, use `#src/…` through `imports` in `package.json`:
+**Do:** end imports in `.js` when compiling to `dist/`, because `tsc` leaves the endings as they are and Node.js needs the real file name. End them in `.ts` or `.tsx` everywhere else, including bundled apps, because Node.js runs the source files directly and does not look for a `.ts` file behind `.js`. Bundled apps do the same, so that code can move between packages.
 
-- With type stripping and in bundled apps: `"#src/*": "./src/*"`.
-- When compiling to `dist/`: `"#src/*": "./dist/*"`. TypeScript finds the source through `rootDir` and `outDir`. It also accepts `./src/*`, but the compiled code then fails, because `src/` contains no `.js` files.
+**Avoid:** `rewriteRelativeImportExtensions`, which does not rewrite `#src/…`.
 
-**Avoid:**
+**Consider otherwise:** a bundled app whose bundler already resolves `.js` can keep it.
 
-- `rewriteRelativeImportExtensions`, which does not rewrite `#src/…`.
-- `#/…` with `Node20`: TypeScript rejects it (TS2307), even though newer Node.js versions run it.
+### `subpath-imports`: Use `#src/…` instead of `paths`
 
-**Consider otherwise:**
+**Do:** use `#src/…` through `imports` in `package.json` instead of `paths` in `tsconfig.json`, which Node.js ignores. Where it points depends on the output preset:
 
-- A bundled app whose bundler already resolves `.js` can keep it.
-- `#/…` for code that uses only `Preserve`, if its bundler supports it.
+- **`check-only`:** `"#src/*": "./src/*"`.
+- **`emit-js-and-declarations`:** `"#src/*": "./dist/*"`. TypeScript finds the source through `rootDir` and `outDir`. It also accepts `./src/*`, but the compiled code then fails, because `src/` contains no `.js` files.
+- **`emit-declarations`:** two manifests, because the emitted declarations keep their `#src/…` imports, and the nearest `package.json` resolves them.
 
-### `workspace-declarations`: Resolve `#src/…` separately for source and declarations
-
-**Do:** for packages that use `emit-declarations`, keep two manifests. Emitted declarations keep their `#src/…` imports, and the nearest `package.json` resolves them.
-
-`package.json` always points to source files:
+With two manifests, `package.json` always points to source files:
 
 ```json
 {
@@ -400,7 +395,12 @@ Default location: in a monorepo, a private workspace package `tooling/config-typ
 
 Keep `types/package.json` outside `types/dist/`, because clearing the output would delete it. `types/dist/` is git-ignored, and a build cache must store `types/dist/**`.
 
-**Avoid:** one mapping for both. After a file is deleted, its old declaration hides the error in source and tests.
+**Avoid:**
+
+- A single manifest with `emit-declarations`. If it points to the source, packages that import this one check its source with their own options. If it points types to the declarations, an old declaration hides the error in source and tests after a file is deleted.
+- `#/…` with `Node20`: TypeScript rejects it (TS2307), even though newer Node.js versions run it.
+
+**Consider otherwise:** `#/…` for code that uses only `Preserve`, if its bundler supports it.
 
 ### `nextjs`: Point Next.js to the build config
 
