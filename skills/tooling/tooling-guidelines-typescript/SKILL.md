@@ -188,7 +188,7 @@ A `Preserve` app with a project reference to a `Node20` package can get false er
 
 - With `verbatimModuleSyntax` and `erasableSyntaxOnly` both on, CommonJS source has no typed way to import or export a value. Without the first, it can use normal `import` and `export` syntax, which also makes a later move to ESM easy.
 - `isolatedModules` is otherwise implied by `verbatimModuleSyntax`.
-- Compile such source with `emit-js`, even in a private package: Node.js strips types but does not convert `import` to `require`.
+- Compile such source with `emit-js-and-declarations`, even in a private package: Node.js strips types but does not convert `import` to `require`.
 
 ### `erasable-syntax`: Allow only syntax that can be stripped
 
@@ -235,7 +235,7 @@ For all of them:
 
 - Every source file belongs to exactly one config. The editor, linter and `tsc --build` then use the same options for it, and production code stays free of the types only its tests need.
 - A config references every other config of the same package whose files it imports. For example, `tsconfig.tests.json` references `tsconfig.build.json`, because the tests import the source files. Without the reference, the tests config silently checks imported source files a second time with the test options.
-- A config that another one references must be `composite` and emit (TS6306, TS6310), so it extends `emit-declarations` or `emit-js`, not `check-only`. Only the list in `tsconfig.json` is exempt, because of its `"files": []`.
+- A config that another one references must be `composite` and emit (TS6306, TS6310), so it extends `emit-declarations` or `emit-js-and-declarations`, not `check-only`. Only the list in `tsconfig.json` is exempt, because of its `"files": []`.
 
 Standalone tool configs, such as `oxlint.config.ts` or `next.config.js`, need no tsconfig.
 
@@ -314,7 +314,7 @@ Default location: in a monorepo, a private workspace package `tooling/config-typ
 }
 ```
 
-**Output:** `tsconfig.emit-js.json`, with source maps so that stack traces can point to the source
+**Output:** `tsconfig.emit-js-and-declarations.json`, with source maps so that stack traces can point to the source
 
 ```json
 {
@@ -340,7 +340,7 @@ Default location: in a monorepo, a private workspace package `tooling/config-typ
 **Do:** choose by where the code runs:
 
 - **Apps and private packages:** type stripping, which needs no build step to run code. Use `emit-declarations`, or `check-only` if neither another package nor another config of the same package, such as the tests, imports the files.
-- **Packages published to npm:** compile to `dist/` with `emit-js`, because Node.js refuses to strip types from files under `node_modules`. Include `src/` in the published files, so that "Go to Definition" leads to the source.
+- **Packages published to npm:** compile to `dist/` with `emit-js-and-declarations`, because Node.js refuses to strip types from files under `node_modules`. Include `src/` in the published files, so that "Go to Definition" leads to the source.
 
 **Consider otherwise:**
 
