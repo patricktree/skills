@@ -226,7 +226,12 @@ A `Preserve` app with a project reference to a `Node20` package can get false er
 
 Keep `"files": []`. Without it, `tsconfig.json` also includes every source file itself, and each config it lists must be `composite` and emit. With it, the list can also contain configs that can't, such as those that use `check-only`.
 
-Next to it, as needed: `tsconfig.build.json`, `tsconfig.tests.json` (including `vitest.config.ts`) and `tsconfig.scripts.json`.
+Next to it, add one config for each group of source files that runs in a different environment or needs different types. Which ones, and their names, depend on the package. For example:
+
+- A library with tests and build scripts: `tsconfig.build.json`, `tsconfig.tests.json` (including `vitest.config.ts`) and `tsconfig.scripts.json`.
+- A web app with a service worker: `tsconfig.build.json` and `tsconfig.service-worker.json`.
+
+For all of them:
 
 - Every source file belongs to exactly one config. The editor, linter and `tsc --build` then use the same options for it, and production code stays free of the types only its tests need.
 - A config references every other config of the same package whose files it imports. For example, `tsconfig.tests.json` references `tsconfig.build.json`, because the tests import the source files. Without the reference, the tests config silently checks imported source files a second time with the test options.
