@@ -1,11 +1,17 @@
-# Tooling guidelines
+# Skills
 
-Skills that share one set of tooling recommendations across repositories, and let each repository decide what it follows.
+Agent skills, grouped in collections. Tooling is the only collection so far: it shares one set of recommendations across repositories and lets each repository decide what it follows.
 
 ## Language
 
+**Collection**:
+A group of skills that serve one purpose, in a folder of its own under `skills/`.
+_Avoid_: Category, skill pack
+
+### Tooling
+
 **Tooling skill**:
-A standalone, versioned collection of **Guidelines** for one topic, such as a tool or a file.
+A standalone, versioned set of **Guidelines** for one topic, such as a tool or a file.
 _Avoid_: Preset, rule set
 
 **Guideline**:
