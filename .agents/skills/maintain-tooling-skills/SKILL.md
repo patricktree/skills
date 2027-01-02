@@ -20,7 +20,7 @@ Every change goes through the four steps below. Two kinds need more:
 
 Start from the current `main` with all release tags (`git fetch --tags`), because versions are compared with the tags. Read the issue with its comments, if there is one, and the changelog of the skill.
 
-1. Check every claim against primary sources, for the tool version the skill supports: the tool's documentation, release notes and source code. Try out behaviour they leave open in a temporary project.
+1. Check every claim against primary sources, for the versions the skill's introduction names: the documentation, release notes and source code of the tools involved. Try out behaviour they leave open in a temporary project.
 2. Decide whether the reason passes the glossary's test for an **improvement**.
 
 Done when each claim has a source or a reproduced result, and you can say why the reason passes or fails the test. Tell the user your verdict and wait for their agreement, because the next step is a public answer or a change to the advice.
@@ -29,7 +29,7 @@ Done when each claim has a source or a reproduced result, and you can say why th
 
 **Rejected:** comment on the issue with the reason and its sources, close it as not planned, and stop here. An idea without an issue ends with your verdict.
 
-**Accepted:** edit the guideline as the `writing-for-agents` skill describes, in the [format of a guideline](#format-of-a-guideline). Then search all of `skills/tooling/` for the ID and the settings you changed, and correct what no longer fits. Each setting belongs to one skill only.
+**Accepted:** edit the guideline as the `writing-for-agents` skill describes, in the [format of a guideline](#format-of-a-guideline). Then search all of `skills/tooling/` for the ID and the settings you changed, and correct what no longer fits. Each decision belongs to one skill, and skills that touch the same field must not contradict each other: how pnpm is pinned in `package.json` belongs to the pnpm skill, which `exports` paths the declarations need to the TypeScript skill.
 
 Done when every accepted point is in the text and nothing in the tooling skills contradicts it.
 

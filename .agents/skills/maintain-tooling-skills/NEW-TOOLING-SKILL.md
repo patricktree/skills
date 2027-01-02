@@ -4,21 +4,22 @@ A new tooling skill goes through the four steps in [`SKILL.md`](SKILL.md), with 
 
 ## Step 1: Collect what the repositories already do
 
-Practices for a tool without a skill are not collected anywhere, so start from the maintainer's own repositories.
+Practices for a topic without a skill are not collected anywhere, so start from the maintainer's own repositories.
 
 1. Ask the user which repositories to look at.
-2. Compare their current configuration of the tool. Use the Git history where the reason for a setting is unclear, or where repositories disagree.
-3. Check each practice as in step 1 of `SKILL.md`. Drop those with a purely local reason, and settings that only repeat the tool's default.
-4. Propose the list of guidelines, with an ID, the advice and the reason for each. Give your recommendation where repositories disagree.
+2. Compare how they currently handle the topic. Use the Git history where the reason for a setting is unclear, or where repositories disagree.
+3. Check each practice as in step 1 of `SKILL.md`. Drop those with a purely local reason, and settings that only repeat a default.
+4. Leave out decisions that another tooling skill already covers, even if they concern the same file.
+5. Propose the list of guidelines, with an ID, the advice and the reason for each. Give your recommendation where repositories disagree.
 
 Done when the user has agreed to the list.
 
 ## Step 2: Write the skill
 
-Create `skills/tooling/tooling-guidelines-<tool>/` with only `SKILL.md` and `CHANGELOG.md`. `SKILL.md` has this order, because the checks read everything after `## Guidelines` as guidelines:
+Create `skills/tooling/tooling-guidelines-<topic>/` with only `SKILL.md` and `CHANGELOG.md`. `SKILL.md` has this order, because the checks read everything after `## Guidelines` as guidelines:
 
 1. The frontmatter with `name`, `description` and `metadata.version`. The version is a quoted string and appears nowhere else.
-2. A short introduction with the supported version of the tool.
+2. A short introduction that says what the skill covers and what its advice depends on, such as the supported version of the tool. For `package.json`, that can be the Node.js versions that read it.
 3. The two markers, which `pnpm generate` fills with the shared steps:
 
    ```md
@@ -28,7 +29,7 @@ Create `skills/tooling/tooling-guidelines-<tool>/` with only `SKILL.md` and `CHA
 
 4. `## Guidelines` with all guidelines.
 
-The skill must work on its own, without another tooling skill installed. If it takes over a setting from another tooling skill, that skill gets a new major version in the same pull request.
+The skill must work on its own, without another tooling skill installed. If it takes over a decision from another tooling skill, that skill gets a new major version in the same pull request.
 
 Let an agent complete a first use in a copy of a real repository, including that repository's own checks. Fix what it stumbles over in the skill, and repeat with a fresh copy and a fresh agent.
 
