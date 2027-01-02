@@ -1,6 +1,6 @@
 ---
 name: tooling-guidelines-pnpm
-description: "pnpm guidelines. Use when setting up or configuring pnpm, pinning the pnpm or Node.js version, running npm or npx commands, resolving a peer dependency, build script or trust policy error, sharing dependency versions in a monorepo, or applying or updating these guidelines."
+description: "pnpm guidelines. Use when setting up or configuring pnpm, pinning the pnpm or Node.js version, resolving a peer dependency, build script or trust policy error, sharing dependency versions in a monorepo, or applying or updating these guidelines."
 metadata:
   version: "1.0.0"
 ---
