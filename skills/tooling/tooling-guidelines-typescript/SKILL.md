@@ -224,11 +224,13 @@ A `Preserve` app with a project reference to a `Node20` package can get false er
 }
 ```
 
-Without `"files": []`, it also includes every source file itself. Next to it, as needed: `tsconfig.build.json`, `tsconfig.tests.json` (including `vitest.config.ts`) and `tsconfig.scripts.json`.
+Keep `"files": []`. Without it, `tsconfig.json` also includes every source file itself, and each config it lists must be `composite` and emit. With it, the list can also contain configs that can't, such as those that use `check-only`.
+
+Next to it, as needed: `tsconfig.build.json`, `tsconfig.tests.json` (including `vitest.config.ts`) and `tsconfig.scripts.json`.
 
 - Every source file belongs to exactly one config. The editor, linter and `tsc --build` then use the same options for it, and production code stays free of the types only its tests need.
 - A config references every other config of the same package whose files it imports. For example, `tsconfig.tests.json` references `tsconfig.build.json`, because the tests import the source files. Without the reference, the tests config silently checks imported source files a second time with the test options.
-- A referenced config must be `composite` and emit (TS6306, TS6310), so it extends `emit-declarations` or `emit-js`, not `check-only`. The list in `tsconfig.json` is exempt.
+- A config that another one references must be `composite` and emit (TS6306, TS6310), so it extends `emit-declarations` or `emit-js`, not `check-only`. Only the list in `tsconfig.json` is exempt, because of its `"files": []`.
 - Between packages, use no references; the build system provides the order.
 
 Standalone tool configs, such as `oxlint.config.ts` or `next.config.js`, need no tsconfig.
