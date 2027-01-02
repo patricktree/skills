@@ -2,16 +2,16 @@
 
 A new tooling skill goes through the four steps in [`SKILL.md`](SKILL.md), with these differences.
 
-## Step 1: Review the tooling history once
+## Step 1: Collect what the repositories already do
 
-Practices for a tool without a skill are not collected anywhere; they are only in the Git history of the maintainer's repositories.
+Practices for a tool without a skill are not collected anywhere, so start from the maintainer's own repositories.
 
-1. Ask the user which repositories to review.
-2. In each one, go through the current configuration of the tool and every commit that changed it. Note each practice with its reason, and where repositories disagree.
+1. Ask the user which repositories to look at.
+2. Compare their current configuration of the tool. Use the Git history where the reason for a setting is unclear, or where repositories disagree.
 3. Check each practice as in step 1 of `SKILL.md`. Drop those with a purely local reason, and settings that only repeat the tool's default.
 4. Propose the list of guidelines, with an ID, the advice and the reason for each. Give your recommendation where repositories disagree.
 
-Done when every repository on the list is reviewed, each practice found is either in the proposal or dropped with a reason, and the user has agreed to the list.
+Done when the user has agreed to the list.
 
 ## Step 2: Write the skill
 
