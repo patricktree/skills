@@ -335,6 +335,8 @@ Default location: in a monorepo, a private workspace package `tooling/config-typ
 { "compilerOptions": { "noEmit": true, "incremental": true, "allowImportingTsExtensions": true } }
 ```
 
+`incremental` lets `tsc --build` skip the check when nothing has changed. The other two output presets get it from `composite`.
+
 ### `build-model`: Strip types, compile only what goes to npm
 
 **Do:** choose by where the code runs:
