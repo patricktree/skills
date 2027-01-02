@@ -4,6 +4,7 @@ Guidelines for the tooling of TypeScript projects, such as pnpm and TypeScript i
 
 Each skill covers one topic, such as a tool. They work independently of each other, so install only those you need.
 
+- [`tooling-guidelines-package-json`](tooling-guidelines-package-json/SKILL.md): names, entry points, published files and dependencies in `package.json`. For Node.js 24 or newer and pnpm 12.
 - [`tooling-guidelines-pnpm`](tooling-guidelines-pnpm/SKILL.md): pinning pnpm and Node.js, peer dependencies, build scripts, trust policy and catalogs. For pnpm 12.
 - [`tooling-guidelines-typescript`](tooling-guidelines-typescript/SKILL.md): `tsconfig.json` files, type checking, project references, build output and import specifiers. For TypeScript 7.1.
 
