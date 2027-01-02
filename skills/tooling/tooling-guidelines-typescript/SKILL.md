@@ -356,14 +356,6 @@ Default location: in a monorepo, a private workspace package `tooling/config-typ
 
 **Do:** remove the output folder, including the build info in it, before every `tsc --build`. `tsc` never deletes the output of a removed source file, and `--clean` does not either. An old declaration then hides the error in code that still imports the deleted file, and old JavaScript stays runnable. This applies only to configs that write output; a Next.js `dist/` is not `tsc` output.
 
-With a build cache such as Turborepo, also remove the output folders of all packages in the root scripts, before the cache tool starts:
-
-```json
-{ "scripts": { "build": "del-cli \"packages/*/types/dist\" && turbo run build" } }
-```
-
-On a cache hit, Turborepo does not run the package's script. It writes the cached files into the output folder but does not remove others, so the old declaration stays. After the removal, the files come back from the cache.
-
 ### `import-specifiers`: Import with extensions and `#src/…`
 
 **Do:** end imports in `.js` when compiling to `dist/`, and in `.ts` or `.tsx` everywhere else, including bundled apps. Instead of `paths`, which Node.js ignores, use `#src/…` through `imports` in `package.json`:
