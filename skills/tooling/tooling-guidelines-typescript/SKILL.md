@@ -244,9 +244,9 @@ Standalone tool configs, such as `oxlint.config.ts` or `next.config.js`, need no
 ```json
 {
   "extends": [
-    "@acme/config-typescript/tsconfig.base.json",
-    "@acme/config-typescript/tsconfig.node.json",
-    "@acme/config-typescript/tsconfig.emit-declarations.json"
+    "@<scope>/config-typescript/tsconfig.base.json",
+    "@<scope>/config-typescript/tsconfig.node.json",
+    "@<scope>/config-typescript/tsconfig.emit-declarations.json"
   ],
   "compilerOptions": { "lib": ["ES2024"], "types": ["node"] },
   "include": ["src"]
