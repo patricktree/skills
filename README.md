@@ -58,7 +58,7 @@ Each skill has its own version and changelog. The version number tells you wheth
 - **Major:** your repository may need changes. Ask your agent to apply the update. It compares your repository with all current guidelines, not only the changed ones, and again asks first. Put the updated skill and the resulting changes into the same pull request.
 - **Minor and patch:** nothing to do.
 
-To get tooling skills that were added here later, repeat the `add` command. The CLI may suggest `skills update --discover` for this, but that is not limited to tooling skills.
+To get tooling skills that were added here later, repeat the `add` command.
 
 Do not pin a skill to a Git tag: the CLI then never reports a new version. To hear about new versions, watch the [releases](https://github.com/patricktree/skills/releases) of this repository.
 
