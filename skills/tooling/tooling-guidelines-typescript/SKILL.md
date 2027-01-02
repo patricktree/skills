@@ -347,7 +347,9 @@ Default location: in a monorepo, a private workspace package `tooling/config-typ
 **Consider otherwise:**
 
 - A repository that already compiles everything can stay with that.
-- Compile private packages that are deployed as copies inside `node_modules`, for example by `pnpm deploy`. Node.js refuses to strip those too; packages the workspace only symlinks are fine.
+- Compile private packages that end up as copies inside `node_modules`, because Node.js refuses to strip those too. Packages the workspace only symlinks are fine. With pnpm, copies come from:
+  - `pnpm deploy`.
+  - `injectWorkspacePackages` or `dependenciesMeta.*.injected`. By default, pnpm still symlinks such a package where it can, and copies it only for dependents with different peer dependency versions. So it can fail in one app and work in another.
 - If a published package leaves out `src/`, turn off `declarationMap`.
 
 ### `clean-build-output`: Remove old output before building
