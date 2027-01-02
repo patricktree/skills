@@ -25,8 +25,6 @@ If your repository blocks npm, `npx` fails there. Use `pnpm dlx` instead, also f
 pnpm dlx skills add patricktree/skills/skills/tooling
 ```
 
-The `pnpm-version` guideline sets up such a block, so you need this form once you have applied it.
-
 The [skills CLI](https://github.com/vercel-labs/skills) puts the skills into your repository. Commit them, so that everyone works with the same version. This is also the way to install them for Pi Roam.
 
 For Claude Code and Codex, you can [install plugins](#plugins-for-claude-code-and-codex) instead.
