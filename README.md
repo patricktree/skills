@@ -4,7 +4,7 @@ Agent skills with opinionated defaults for setting up and maintaining TypeScript
 
 ## Tooling skills
 
-Each skill covers one tool. They work independently of each other, so install only those you need.
+Each skill covers one topic, such as a tool. They work independently of each other, so install only those you need.
 
 - [`tooling-guidelines-pnpm`](skills/tooling/tooling-guidelines-pnpm/SKILL.md): pinning pnpm and Node.js, peer dependencies, build scripts, trust policy and catalogs. For pnpm 12.
 - [`tooling-guidelines-typescript`](skills/tooling/tooling-guidelines-typescript/SKILL.md): `tsconfig.json` files, type checking, project references, build output and import specifiers. For TypeScript 7.1.

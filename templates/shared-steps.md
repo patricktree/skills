@@ -105,13 +105,13 @@ Done when the checks pass or the user knows why one still fails, every differenc
 - Change only what the task needs, and leave `applied` as it is.
 - If the task makes the repository deviate from a guideline, record the decision in the same change.
 - If the installed major version is newer than `applied`, mention it, but do not start the update.
-- If you deviated from a guideline or added something for this tool that the skill does not mention, check for an [improvement](#improvements).
+- If you deviated from a guideline or added something on this skill's topic that it does not mention, check for an [improvement](#improvements).
 
 ## Improvements
 
-A difference is an improvement if **its reason would also hold in other repositories that use this tool**. Propose it to the user. Do not bring up differences with a purely local reason. Do not propose a decision again that has an `Upstream:` line; you may still question it for this repository.
+A difference is an improvement if **its reason would also hold in other repositories that could use this skill**. Propose it to the user. Do not bring up differences with a purely local reason. Do not propose a decision again that has an `Upstream:` line; you may still question it for this repository.
 
 1. Search the issues of `patricktree/skills`. If an open one matches, offer a comment there. Otherwise draft a new issue, and link a closed one that matches.
-2. Draft the text and show it exactly as it would be published. Write it as if this repository were private: no names of repositories, companies, packages or people, no internal paths or links, no copied code. Include only the skill, its version and the guideline ID (or "not covered yet"); the proposed difference, showing only the tool's own settings; the reason in general terms; and how it was checked.
+2. Draft the text and show it exactly as it would be published. Write it as if this repository were private: no names of repositories, companies, packages or people, no internal paths or links, no copied code. Include only the skill, its version and the guideline ID (or "not covered yet"); the proposed difference, showing only settings on the skill's topic; the reason in general terms; and how it was checked.
 3. Publish only after the user agrees. Without a working `gh`, give them the text.
 4. Record the issue link, or `declined`, as `Upstream:` in the decision.
