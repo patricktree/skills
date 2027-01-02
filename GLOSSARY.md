@@ -5,7 +5,7 @@ Skills that share one set of tooling recommendations across repositories, and le
 ## Language
 
 **Tooling skill**:
-A standalone, versioned collection of **Guidelines** for one tool.
+A standalone, versioned collection of **Guidelines** for one topic, such as a tool or a file.
 _Avoid_: Preset, rule set
 
 **Guideline**:
@@ -33,5 +33,5 @@ A change to a **Tooling skill** that could give a **Consuming repository** that 
 _Avoid_: Breaking change
 
 **Improvement**:
-A difference between a **Consuming repository** and a **Tooling skill** whose reason would also hold in other repositories that use the tool.
+A difference between a **Consuming repository** and a **Tooling skill** whose reason would also hold in other repositories that could use the skill.
 _Avoid_: Feedback, upstream change
