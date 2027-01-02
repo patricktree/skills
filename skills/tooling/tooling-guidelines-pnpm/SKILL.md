@@ -219,7 +219,7 @@ Remove entries for packages that have no build script or are no longer in `pnpm-
 
 ### `catalogs`: Share related versions through named catalogs
 
-**Do:** in a monorepo, use named catalogs in `pnpm-workspace.yaml` for related dependencies that several packages use, such as React and its types, so that they are updated together. An existing default catalog can stay next to them.
+**Do:** in a monorepo, use named catalogs in `pnpm-workspace.yaml` for related dependencies that several packages use, so that they are updated together. For example, an app and a separate design system package both take React and its types from a `react` catalog. An existing default catalog can stay next to them.
 
 ### `update-notifier`: Turn off the update notice
 
