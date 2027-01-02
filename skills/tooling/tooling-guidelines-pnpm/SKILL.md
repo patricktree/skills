@@ -196,6 +196,8 @@ Add a missing peer to the package that needs it. If a dependency declares its pe
 
 **Do:** set `engineStrict: true` in `pnpm-workspace.yaml`. Otherwise, pnpm only prints a notice when a dependency's `engines.node` excludes the repository's Node.js version. The setting does not enforce the pnpm version; `pnpm-version` does that.
 
+**Consider otherwise:** if the install rejects a dependency that brings its own Node.js version through `engines.runtime`, leave `engineStrict` off and record the dependency as the reason. pnpm runs its install script with that version, but `engineStrict` still compares its `engines.node` with the repository's version.
+
 ### `trust-policy`: Refuse versions with weaker publishing evidence
 
 **Do:** set both in `pnpm-workspace.yaml`. A version published with weaker evidence than earlier ones can be a sign of a stolen account. After 30 days, such an attack would likely be known, so older versions are let through.
