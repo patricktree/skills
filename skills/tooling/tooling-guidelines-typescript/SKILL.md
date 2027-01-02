@@ -397,7 +397,9 @@ Keep `types/package.json` outside `types/dist/`, because clearing the output wou
 
 **Avoid:**
 
-- A single manifest with `emit-declarations`. If it points to the source, packages that import this one check its source with their own options. If it points types to the declarations, an old declaration hides the error in source and tests after a file is deleted.
+- A single manifest with `emit-declarations`:
+  - If it points to the source, packages that import this one check its source with their own options. They can then report errors that this package doesn't have, and an export without an explicit type becomes `any` if its type is inferred from something that doesn't resolve there.
+  - If it points types to the declarations, an old declaration hides the error in source and tests after a file is deleted.
 - `#/…` with `Node20`: TypeScript rejects it (TS2307), even though newer Node.js versions run it.
 
 **Consider otherwise:** `#/…` for code that uses only `Preserve`, if its bundler supports it.
