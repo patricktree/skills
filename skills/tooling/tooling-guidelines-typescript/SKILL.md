@@ -203,7 +203,7 @@ A `Preserve` app with a project reference to a `Node20` package can get false er
 
 ### `ambient-types`: List ambient types explicitly
 
-**Do:** list `types` in each config, such as `["node"]`, because TypeScript includes none by default. For Node.js production code and scripts, also set `lib` without the DOM, such as `["ES2024"]`; otherwise `document` and `window` type-check there. `fetch` and `URL` still come from `@types/node`.
+**Do:** list `types` in each config, such as `["node"]`, because TypeScript includes none by default. For Node.js production code and scripts, also set `lib` without the DOM, such as `["ES2024"]`; otherwise `document` and `window` type-check there. `fetch`, `URL` and other web APIs that Node.js implements still work, because `@types/node` declares them itself.
 
 **Avoid:** leaving out the DOM in tests. It mostly gives false alarms, for example for browser code inside end-to-end tests.
 
