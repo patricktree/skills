@@ -4,9 +4,12 @@ My agent skills, grouped in collections.
 
 ## Collections
 
-- **[Tooling](skills/tooling/README.md):** versioned guidelines for the tooling of TypeScript projects, such as pnpm and TypeScript. An agent applies them to your repository, asks about conflicts first, and records what you decide.
+### [Tooling](skills/tooling/README.md)
 
-This is the only collection so far.
+Versioned guidelines for the tooling of TypeScript projects. An agent applies them to your repository, asks about conflicts first, and records what you decide.
+
+- [`tooling-guidelines-pnpm`](skills/tooling/tooling-guidelines-pnpm/SKILL.md): guidelines for pnpm 12.
+- [`tooling-guidelines-typescript`](skills/tooling/tooling-guidelines-typescript/SKILL.md): guidelines for TypeScript 7.1.
 
 ## Install
 

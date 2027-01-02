@@ -43,6 +43,6 @@ Done when step 3 of `SKILL.md` is done and the marketplace lists the skill.
 
 ## Step 4: README
 
-Add the skill to [the README of the tooling collection](../../../skills/tooling/README.md) in the same pull request, wherever it lists the tooling skills. The README in the root describes only the collections.
+In the same pull request, add the skill to the lists of tooling skills in [the root README](../../../README.md) and in [the README of the tooling collection](../../../skills/tooling/README.md).
 
-Done when step 4 of `SKILL.md` is done and the README names the skill in each of those places.
+Done when step 4 of `SKILL.md` is done and both READMEs list the skill.
