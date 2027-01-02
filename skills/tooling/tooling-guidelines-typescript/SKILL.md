@@ -215,7 +215,7 @@ A `Preserve` app with a project reference to a `Node20` package can get false er
 
 ### `project-references`: One config per environment
 
-**Do:** a `tsconfig.json` that only lists references, even if there is just one:
+**Do:** a `tsconfig.json` that only lists references, even if there is just one. TypeScript calls this a ["solution-style" `tsconfig.json`](https://devblogs.microsoft.com/typescript/announcing-typescript-3-9/#solution-style-tsconfig):
 
 ```json
 {
