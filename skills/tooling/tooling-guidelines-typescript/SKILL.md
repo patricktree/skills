@@ -404,6 +404,8 @@ Keep `types/package.json` outside `types/dist/`, because clearing the output wou
 - Include `next-env.d.ts`, `.next/types/**/*.ts` and `.next/dev/types/**/*.ts` next to the source. Next.js adds them only to a config it rewrites.
 - With `emit-declarations`, for example because tests import the app's files, set `"rootDir": "."`. The generated files are outside `src/` (TS6059). In `types/package.json`, the declarations are then under `./dist/src/`.
 
+**Avoid:** `typescript.ignoreBuildErrors: true`, even if the build script runs `tsc` first. Next.js generates its route types during `next build`, so an earlier `tsc` can miss errors such as an invalid export in a page.
+
 ### `cloudflare-workers`: Use the generated Worker types
 
 **Do:** generate the types with `wrangler types`, and list the generated file in `types`, such as `["./worker-configuration.d.ts"]`. They match the Worker's compatibility date, flags and bindings, which the package `@cloudflare/workers-types` cannot know. Generate them again after each change to the Wrangler config; `wrangler types --check` finds outdated ones.
