@@ -88,8 +88,7 @@ function replaceBetweenMarkers(text: string, replacement: string): string | unde
 function marketplace(entries: object[]): string {
   const content = {
     name: "patricktree",
-    description:
-      "Agent skills with opinionated defaults for setting up and maintaining TypeScript projects",
+    description: "Agent skills by patricktree",
     owner: { name: "patricktree" },
     plugins: entries,
   };
