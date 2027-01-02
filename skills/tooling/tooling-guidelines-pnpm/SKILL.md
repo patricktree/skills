@@ -167,7 +167,7 @@ curl -fsSL https://nodejs.org/dist/index.json | jq -r 'map(select(.lts))[0].vers
 
 pnpm then installs that Node.js and runs scripts with it, so everyone uses the same one. Without `onFail`, it silently uses the machine's Node.js. Leave `engines.node` alone: it tells a package's users what the package supports.
 
-A plain `node` command outside pnpm scripts still uses the machine's version. To make it follow the pin, suggest this to the user once: run `pnpm runtime set node lts -g`, and put pnpm's global bin directory before that of nvm in `PATH`. Do not run it yourself, because it changes their machine, and the repository works without it.
+A plain `node` command outside pnpm scripts still uses the machine's version. To make it follow the pin, suggest this to the user once: run `pnpm runtime set node lts -g`, and put pnpm's global bin directory in `PATH` before every other directory that provides `node`, such as that of nvm or Homebrew. Do not run it yourself, because it changes their machine, and the repository works without it.
 
 **Avoid:** suggesting only `pnpm shim add node`, as pnpm's own output does. Without a global Node.js from pnpm, `node` and `npm` then fail outside projects.
 
