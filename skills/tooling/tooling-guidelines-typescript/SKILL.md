@@ -358,7 +358,7 @@ Default location: in a monorepo, a private workspace package `tooling/config-typ
 
 ### `import-specifiers`: Import with extensions and `#src/…`
 
-**Do:** end imports in `.js` when compiling to `dist/`, and in `.ts` or `.tsx` everywhere else, including bundled apps. Instead of `paths`, which Node.js ignores, use `#src/…` through `imports` in `package.json`:
+**Do:** end imports in `.js` when compiling to `dist/`, and in `.ts` or `.tsx` everywhere else, including bundled apps. Instead of `paths` in `tsconfig.json`, which Node.js ignores, use `#src/…` through `imports` in `package.json`:
 
 - With type stripping and in bundled apps: `"#src/*": "./src/*"`.
 - When compiling to `dist/`: `"#src/*": "./dist/*"`. TypeScript finds the source through `rootDir` and `outDir`. It also accepts `./src/*`, but the compiled code then fails, because `src/` contains no `.js` files.
