@@ -194,11 +194,12 @@ A `Preserve` app with a project reference to a `Node20` package can get false er
 
 **Do:** set `erasableSyntaxOnly` and `verbatimModuleSyntax` for all other code, including browser code, so that code can move between packages. Both are part of the `base` preset.
 
-### `language-target`: Always set `target`
+### `language-target`: Set `target` to what the oldest supported environment can run
 
-**Do:** `ES2024` if Node.js 24 is the oldest supported version, `ES2022` for older versions and browsers. Without `target`, a minor TypeScript update can change it, as 7.1 did. Keep the ECMAScript part of `lib` in line with it.
+**Do:** always set `target`, to the newest ECMAScript version that every supported environment implements. Without it, a minor TypeScript update can change it, as 7.1 did. Keep the ECMAScript part of `lib` in line with it.
 
-**Consider otherwise:** a lower target if the repository supports older browsers.
+- **Node.js:** go by the oldest supported version, such as `ES2024` for Node.js 24.
+- **Browsers:** go by the browsers the repository supports, for example from its Browserslist config. If it doesn't say, keep the existing `target`. If there is none, ask the user.
 
 ### `ambient-types`: List ambient types explicitly
 
@@ -268,7 +269,7 @@ Default location: in a monorepo, a private workspace package `tooling/config-typ
 }
 ```
 
-**Environment:** `tsconfig.node.json`, with the `target` that `language-target` gives
+**Environment:** `tsconfig.node.json`. In all three environment presets, `target` is an example; `language-target` says how to choose it.
 
 ```json
 { "compilerOptions": { "module": "Node20", "target": "ES2024" } }
