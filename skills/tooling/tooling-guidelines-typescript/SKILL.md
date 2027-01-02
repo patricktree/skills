@@ -242,7 +242,7 @@ Standalone tool configs, such as `oxlint.config.ts` or `next.config.js`, need no
 **Avoid:**
 
 - References between packages. The build system, such as Turborepo or `pnpm -r`, already takes the order from the dependencies in `package.json`, and references would repeat them.
-- Another name for the solution-style config. For an open source file, editors such as VS Code look for exactly `tsconfig.json` in its folder and the folders above, and follow the references from there to the config that includes the file.
+- A name for the solution-style config other than `tsconfig.json`. For an open source file, editors such as VS Code look for exactly this name in its folder and the folders above, and follow the references from there to the config that includes the file.
 
 ### `shared-presets`: Share options through three groups of presets
 
