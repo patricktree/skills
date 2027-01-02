@@ -206,6 +206,8 @@ A `Preserve` app with a project reference to a `Node20` package can get false er
 
 **Avoid:** leaving out the DOM in tests. It mostly gives false alarms, for example for browser code inside end-to-end tests.
 
+**Consider otherwise:** include the DOM in `lib`, such as `["ES2022", "DOM", "DOM.Iterable"]`, for a package that provides code that might run in both Node.js and the browser and uses browser globals on purpose.
+
 ### `skip-lib-check`: Skip checking declaration files
 
 **Do:** set `skipLibCheck`, part of the `base` preset. It avoids errors the repository cannot fix. It can also hide a broken import in a package's declarations, whose types then silently become `any`; turn it off temporarily when an imported type is unexpectedly `any`.
